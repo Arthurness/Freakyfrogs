@@ -88,13 +88,19 @@
         }
         @keyframes beam-shine { 0% { opacity: 0.3; } 100% { opacity: 0.8; } }
 
-        body.zen-active #pond-container {
-            background: linear-gradient(to bottom, var(--celestial-top) 0%, var(--celestial-bottom) 100%) !important;
+        body.cafe-active #pond-container {
+            background: radial-gradient(ellipse at 50% 30%, #92400e 0%, #451a03 48%, #1c1917 100%) !important;
         }
-        #zen-exit-detector { position: fixed; inset: 0; z-index: 9999; display: none; cursor: zoom-out; }
-        body.zen-active #zen-exit-detector { display: block; }
+        #cafe-exit-detector { position: fixed; inset: 0; z-index: 1999; display: none; cursor: zoom-out; }
+        body.cafe-active #cafe-exit-detector { display: block; }
+        .cafe-lantern-glow {
+            position: absolute; width: 18px; height: 18px; border-radius: 50%;
+            background: #fde68a; box-shadow: 0 0 18px 8px rgba(251, 191, 36, 0.3);
+            animation: cafe-glow 3s ease-in-out infinite alternate;
+        }
+        @keyframes cafe-glow { to { opacity: 0.35; transform: scale(0.75); } }
 
-        #fx-layer, #fish-layer, #spirit-layer, #botanical-layer { position: absolute; inset: 0; pointer-events: none; z-index: 5; }
+        #fx-layer, #spirit-layer, #botanical-layer { position: absolute; inset: 0; pointer-events: none; z-index: 5; }
 
         .rain-drop { position: absolute; background: rgba(255,255,255,0.4); width: 1px; height: 20px; pointer-events: none; animation: rain-fall 0.8s linear infinite; }
         @keyframes rain-fall { to { transform: translateY(100vh); } }
@@ -120,25 +126,10 @@
         }
         @keyframes drift { 0% { transform: translateY(0) translateX(0); opacity: 0; } 20% { opacity: 0.6; } 100% { transform: translateY(-100vh) translateX(50px); opacity: 0; } }
 
-        .spirit-koi {
-            position: absolute;
-            pointer-events: none;
-            filter: drop-shadow(0 0 8px rgba(253, 224, 71, 0.6));
-            opacity: 0.75;
-            animation: swim-koi linear infinite;
-        }
-        @keyframes swim-koi {
-            0% { transform: translateX(-150px) translateY(0) scaleX(1); }
-            49% { transform: translateX(calc(100vw + 150px)) translateY(-60px) scaleX(1); }
-            50% { transform: translateX(calc(100vw + 150px)) translateY(-60px) scaleX(-1); }
-            99% { transform: translateX(-150px) translateY(40px) scaleX(-1); }
-            100% { transform: translateX(-150px) translateY(0) scaleX(1); }
-        }
-
         .ui-root { position: absolute; inset: 0; pointer-events: none; z-index: 100; }
         .ui-root > * { pointer-events: auto; }
         .ui-element { transition: opacity 1.5s cubic-bezier(0.4, 0, 0.2, 1), transform 1.5s; }
-        .zen-active .ui-element { opacity: 0 !important; pointer-events: none !important; transform: scale(0.9) translateY(20px); }
+        .cafe-active .ui-element { opacity: 0 !important; pointer-events: none !important; transform: scale(0.9) translateY(20px); }
 
         .ui-panel {
             background: rgba(255,255,255,0.2); backdrop-filter: blur(16px); border-radius: 40px;
@@ -214,6 +205,7 @@
         .rarity-legendary { background: linear-gradient(135deg, #f59e0b, #ef4444); color: white; box-shadow: 0 0 6px #f59e0b; }
         .rarity-cosmic { background: linear-gradient(135deg, #c084fc, #38bdf8, #f472b6); color: white; box-shadow: 0 0 10px #c084fc; }
         .rarity-dlc { background: linear-gradient(135deg, #10b981, #fde047); color: #064e3b; box-shadow: 0 0 8px #fde047; }
+        .rarity-cafe { background: linear-gradient(135deg, #fbbf24, #fb923c); color: #451a03; box-shadow: 0 0 8px #fbbf24; }
 
         .modal-overlay {
             position: fixed; inset: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(8px);
@@ -232,7 +224,7 @@
         }
         @keyframes float-up { 0% { opacity: 0; transform: translateY(0); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateY(-120px); } }
 
-        #zen-toast {
+        #cafe-toast {
             position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
             background: rgba(0,0,0,0.7); padding: 10px 24px; border-radius: 100px;
             pointer-events: none; opacity: 0; transition: opacity 0.8s; z-index: 10001;
@@ -263,7 +255,7 @@
                 -webkit-backdrop-filter: none !important;
                 backdrop-filter: none !important;
             }
-            .mist-spore, .spirit-orb, .spirit-koi, .placed-decor, .frog-sprite {
+            .mist-spore, .spirit-orb, .placed-decor, .frog-sprite {
                 filter: none !important;
             }
         }
@@ -289,7 +281,7 @@
     <div class="absolute inset-0 pointer-events-none opacity-40 overflow-hidden" id="title-deco"></div>
 </div>
 
-<div id="zen-exit-detector"></div>
+<div id="cafe-exit-detector"></div>
 
 <!-- MAIN POND / GREENHOUSE CONTAINER -->
 <div id="pond-container" onclick="handlePondClick(event)">
@@ -299,8 +291,8 @@
     </div>
     <div id="fx-layer"></div>
     <div id="botanical-layer"></div>
-    <div id="fish-layer"></div>
     <div id="spirit-layer"></div>
+    <div id="cafe-layer" class="absolute inset-0 pointer-events-none z-[5]"></div>
 
     <div id="game-center" class="absolute inset-0 pointer-events-none">
         <div id="main-cluster" class="relative w-full h-full pointer-events-none">
@@ -328,7 +320,7 @@
             <button onclick="cancelDecorPlacement()" class="mt-3 text-xs bg-red-500 px-6 py-2 rounded-full cursor-pointer pointer-events-auto">Cancel</button>
         </div>
 
-        <div id="zen-toast">Double click / double tap anywhere to return home</div>
+        <div id="cafe-toast">Double-tap anywhere outside menus to leave the cafe</div>
 
         <!-- MAIN HUD -->
         <div class="ui-root">
@@ -350,10 +342,6 @@
             <!-- TOP RIGHT: ASCENSION BAR & EXPEDITIONS -->
             <div class="absolute top-8 right-10 flex flex-col items-end ui-element gap-2">
                 <div class="flex items-center gap-3">
-                    <button onclick="openExpeditionsModal()" class="bg-yellow-400/20 hover:bg-yellow-400/30 border border-yellow-300/50 px-4 py-2 rounded-full text-xs font-bold text-yellow-300 backdrop-blur-md flex items-center gap-2 cursor-pointer pointer-events-auto transition-all">
-                        <span>🗺️ Pond Expeditions</span>
-                        <span id="expedition-badge" class="bg-emerald-500 text-white px-1.5 py-0.2 rounded-full text-[10px] hidden">Ready</span>
-                    </button>
                     <div class="flex flex-col items-end">
                         <div class="text-[11px] font-bold opacity-80 mb-1 tracking-widest uppercase">Pond Ascension Level: <span id="evo-level">0</span></div>
                         <div class="w-64 h-3 bg-black/30 rounded-full overflow-hidden border border-white/20">
@@ -364,11 +352,11 @@
                 </div>
             </div>
 
-            <!-- SPIRIT REALM TRIGGER -->
+            <!-- POND CAFE TRIGGER -->
             <div class="absolute top-36 right-10 ui-element">
-                <button onclick="toggleZen(true)" class="group bg-white/10 hover:bg-white/20 px-6 py-3 rounded-full border border-white/30 text-lg backdrop-blur-xl transition-all flex items-center gap-3 cursor-pointer pointer-events-auto">
-                    <span class="text-2xl animate-pulse">✨</span>
-                    Spirit Realm
+                <button onclick="toggleCafe(true)" class="group bg-amber-900/60 hover:bg-amber-800/80 px-6 py-3 rounded-full border border-amber-200/50 text-lg backdrop-blur-xl transition-all flex items-center gap-3 cursor-pointer pointer-events-auto">
+                    <span class="text-2xl">☕</span>
+                    Pond Cafe
                 </button>
             </div>
 
@@ -422,6 +410,48 @@
 
         <div class="flex justify-end mt-4">
             <button onclick="closeExpeditionsModal()" class="px-6 py-3 bg-gray-600 rounded-xl font-bold cursor-pointer pointer-events-auto">Close</button>
+        </div>
+    </div>
+</div>
+
+<!-- POND CAFE HUB -->
+<div id="pond-cafe-modal" class="modal-overlay">
+    <div class="modal-content !max-w-xl max-h-[90vh] overflow-y-auto border-amber-200 bg-amber-950/95">
+        <div class="text-6xl mb-2">☕</div>
+        <h2 class="text-4xl font-bold text-amber-200 mb-2">The Pond Cafe</h2>
+        <p class="text-amber-100/90 mb-2">A warm little stop for well-travelled frogs. Send friends on expeditions, meet the cafe keeper, and take home a one-of-a-kind cafe friend.</p>
+        <p class="text-sm text-yellow-200 mb-6">Settle in for a cozy break: passive Ribbit earnings are doubled while you visit.</p>
+        <div class="grid gap-3">
+            <button onclick="openCafeExpeditions()" class="w-full bg-emerald-700 hover:bg-emerald-600 border border-emerald-300/50 rounded-2xl p-4 text-left font-bold cursor-pointer pointer-events-auto">
+                <span class="text-2xl mr-2">🗺️</span> Expeditions
+                <span class="block text-xs font-normal text-emerald-100 ml-10">Send a pond friend out and collect their discoveries.</span>
+                <span id="expedition-badge" class="pond-event-badge hidden mt-2">Ready</span>
+            </button>
+            <button onclick="openCafeShop()" class="w-full bg-amber-700 hover:bg-amber-600 border border-amber-300/50 rounded-2xl p-4 text-left font-bold cursor-pointer pointer-events-auto">
+                <span class="text-2xl mr-2">🐸</span> Cafe Frog Shop
+                <span class="block text-xs font-normal text-amber-100 ml-10">Meet the cafe regulars and invite them to your compendium.</span>
+            </button>
+        </div>
+        <button onclick="toggleCafe(false)" class="mt-6 px-6 py-3 bg-gray-700 hover:bg-gray-600 rounded-xl font-bold cursor-pointer pointer-events-auto">Head Back to the Pond</button>
+        <p class="text-xs text-amber-100/70 mt-3">Double-tap anywhere outside this menu to leave the cafe.</p>
+    </div>
+</div>
+
+<!-- CAFE FROG SHOP -->
+<div id="cafe-shop-modal" class="modal-overlay">
+    <div class="modal-content !max-w-2xl max-h-[90vh] overflow-y-auto text-left border-amber-200 bg-amber-950/95">
+        <div class="flex justify-between items-center mb-3">
+            <div>
+                <h2 class="text-3xl font-bold text-amber-200">Cafe Frog Shop</h2>
+                <p class="text-xs text-amber-100">One of each cafe regular, available only here.</p>
+            </div>
+            <button onclick="closeCafeShop()" class="text-3xl opacity-70 hover:opacity-100 cursor-pointer">&times;</button>
+        </div>
+        <div class="text-right text-sm font-bold text-yellow-300 mb-3">Your Ribbits: <span id="cafe-shop-balance">0</span> 🐸</div>
+        <div id="cafe-shop-list" class="space-y-3 max-h-[55vh] overflow-y-auto pr-1"></div>
+        <div class="flex justify-between mt-5">
+            <button onclick="closeCafeShop()" class="px-5 py-3 bg-gray-700 rounded-xl font-bold cursor-pointer pointer-events-auto">Back to Cafe</button>
+            <button onclick="toggleCafe(false)" class="px-5 py-3 bg-amber-700 rounded-xl font-bold cursor-pointer pointer-events-auto">Leave Cafe</button>
         </div>
     </div>
 </div>
@@ -664,6 +694,7 @@
                 <option value="Legendary">Legendary</option>
                 <option value="Cosmic">Cosmic (Insane)</option>
                 <option value="DLC">DLC Exclusive</option>
+                <option value="Cafe">Cafe Exclusive</option>
             </select>
         </div>
 
@@ -821,6 +852,11 @@
         { id: 89, species: "Astral Rainbow Hopper", rarity: "Cosmic", typeCat: "Cosmic", colour: "#f0abfc", bonusWeather: "snow", bonusMult: 190.0, pattern: "rainbow", effectClass: "cosmic", isDLC: false },
         { id: 90, species: "Eternal Pond Singularity", rarity: "Cosmic", typeCat: "Cosmic", colour: "#38bdf8", bonusWeather: "idle", bonusMult: 220.0, pattern: "galaxy", effectClass: "cosmic", isDLC: false },
 
+        // --- POND CAFE EXCLUSIVES ---
+        { id: 2001, species: "Barista Bean Hopper", rarity: "Cafe", typeCat: "Cafe Regular", colour: "#a16207", bonusWeather: "idle", bonusMult: 6.0, pattern: "dots", effectClass: "none", isDLC: false, isCafeExclusive: true, cafeCost: 12000, cafeIcon: "☕" },
+        { id: 2002, species: "Cinnamon Swirl Croaker", rarity: "Cafe", typeCat: "Cafe Regular", colour: "#fb923c", bonusWeather: "rain", bonusMult: 12.0, pattern: "stripes", effectClass: "aura", isDLC: false, isCafeExclusive: true, cafeCost: 45000, cafeIcon: "🥐" },
+        { id: 2003, species: "Midnight Mocha Oracle", rarity: "Cafe", typeCat: "Cafe Mystic", colour: "#c084fc", bonusWeather: "idle", bonusMult: 30.0, pattern: "galaxy", effectClass: "cosmic", isDLC: false, isCafeExclusive: true, cafeCost: 150000, cafeIcon: "🌙" },
+
         // --- BOTANICAL GREENHOUSE DLC FROGS ---
         { id: 1001, species: "Monstera Terrarium Frog", rarity: "DLC", typeCat: "Botanical", colour: "#10b981", bonusWeather: "idle", bonusMult: 3.0, pattern: "leaf", effectClass: "none", isDLC: true },
         { id: 1002, species: "Fern Sprout Spirit", rarity: "DLC", typeCat: "Botanical", colour: "#34d399", bonusWeather: "rain", bonusMult: 3.5, pattern: "sprout", effectClass: "none", isDLC: true },
@@ -841,9 +877,8 @@
         clickLv: 1,
         totems: 0,
         mult: 1.0,
-        zenMult: 1.0,
+        cafeMult: 1.0,
         evoGoal: 100,
-        zenMode: false,
         weather: 'idle',
         myFrogs: [],
         unlockedOutfits: ['none'],
@@ -863,6 +898,7 @@
         renamingFrogId: null,
         wardrobeFrogId: null,
         movingDecorId: null,
+        cafeMode: false,
         expeditions: [
             { id: 'exp_misty_woods', title: 'Misty Woods Foraging', desc: 'Send a frog to search ancient pine needles for hidden Ribbits and seeds.', durationSec: 30, rewardRibbits: 1200, rewardMultBonus: 0.1, activeFrogId: null, startTime: 0 },
             { id: 'exp_crystal_springs', title: 'Crystal Springs Dive', desc: 'Dive deep into crystal eddies for legendary crystal shards.', durationSec: 90, rewardRibbits: 8500, rewardMultBonus: 0.3, activeFrogId: null, startTime: 0 },
@@ -938,9 +974,12 @@
         state.clickLv = 1;
         state.totems = 0;
         state.mult = 1.0;
-        state.zenMult = 1.0;
+        state.cafeMult = 1.0;
         state.evoGoal = 100;
-        state.zenMode = false;
+        state.cafeMode = false;
+        document.body.classList.remove('cafe-active');
+        const cafeLayer = document.getElementById('cafe-layer');
+        if (cafeLayer) cafeLayer.innerHTML = '';
         state.weather = 'idle';
         state.myFrogs = [];
         state.unlockedOutfits = ['none'];
@@ -1049,12 +1088,94 @@
     function openExpeditionsModal() {
         renderExpeditionsList();
         const modal = document.getElementById('expeditions-modal');
+        const cafeModal = document.getElementById('pond-cafe-modal');
+        if (cafeModal) cafeModal.style.display = 'none';
         if (modal) modal.style.display = 'flex';
+    }
+
+    function openCafeExpeditions() {
+        openExpeditionsModal();
     }
 
     function closeExpeditionsModal() {
         const modal = document.getElementById('expeditions-modal');
         if (modal) modal.style.display = 'none';
+        if (state.cafeMode) {
+            const cafeModal = document.getElementById('pond-cafe-modal');
+            if (cafeModal) cafeModal.style.display = 'flex';
+        }
+    }
+
+    function openCafeShop() {
+        const cafeModal = document.getElementById('pond-cafe-modal');
+        const shopModal = document.getElementById('cafe-shop-modal');
+        if (cafeModal) cafeModal.style.display = 'none';
+        renderCafeShop();
+        if (shopModal) shopModal.style.display = 'flex';
+    }
+
+    function closeCafeShop() {
+        const shopModal = document.getElementById('cafe-shop-modal');
+        if (shopModal) shopModal.style.display = 'none';
+        if (state.cafeMode) {
+            const cafeModal = document.getElementById('pond-cafe-modal');
+            if (cafeModal) cafeModal.style.display = 'flex';
+        }
+    }
+
+    function renderCafeShop() {
+        const list = document.getElementById('cafe-shop-list');
+        if (!list) return;
+        list.innerHTML = '';
+
+        ALL_FROG_TYPES.filter(type => type.isCafeExclusive).forEach(type => {
+            const owned = state.myFrogs.some(frog => frog.typeId === type.id);
+            const affordable = state.ribbits >= type.cafeCost;
+            const card = document.createElement('div');
+            card.className = 'bg-amber-900/50 rounded-2xl p-3 border border-amber-300/30 flex items-center gap-3';
+            const action = owned
+                ? '<span class="bg-emerald-700 text-white font-bold px-4 py-2 rounded-xl text-xs">Joined your pond</span>'
+                : `<button id="cafe-buy-${type.id}" onclick="buyCafeFrog(${type.id})" ${affordable ? '' : 'disabled'} class="bg-yellow-400 text-amber-950 disabled:opacity-40 disabled:cursor-not-allowed font-bold px-4 py-2 rounded-xl text-xs cursor-pointer pointer-events-auto">${type.cafeCost.toLocaleString()} 🐸</button>`;
+            card.innerHTML = `
+                <div class="w-16 h-16 shrink-0">${getFrogSVG(type)}</div>
+                <div class="flex-1">
+                    <div class="font-bold text-amber-100">${type.cafeIcon} ${type.species}</div>
+                    <div class="text-xs text-amber-200/80">${type.bonusWeather.toUpperCase()} affinity · x${type.bonusMult.toFixed(1)} frog bonus</div>
+                </div>
+                ${action}
+            `;
+            list.appendChild(card);
+        });
+        updateCafeShopBalance();
+    }
+
+    function updateCafeShopBalance() {
+        const balance = document.getElementById('cafe-shop-balance');
+        if (balance) balance.innerText = Math.floor(state.ribbits).toLocaleString();
+        ALL_FROG_TYPES.filter(type => type.isCafeExclusive).forEach(type => {
+            const button = document.getElementById(`cafe-buy-${type.id}`);
+            if (button) button.disabled = state.ribbits < type.cafeCost;
+        });
+    }
+
+    function buyCafeFrog(typeId) {
+        if (!state.cafeMode) return;
+        const type = ALL_FROG_TYPES.find(frog => frog.id === typeId && frog.isCafeExclusive);
+        if (!type || state.myFrogs.some(frog => frog.typeId === type.id) || state.ribbits < type.cafeCost) return;
+
+        state.ribbits -= type.cafeCost;
+        let frogId = Date.now();
+        while (state.myFrogs.some(frog => frog.id === frogId)) frogId++;
+        state.myFrogs.push({
+            id: frogId,
+            typeId: type.id,
+            name: type.species,
+            padIndex: -1,
+            outfitId: 'none'
+        });
+        updateUI();
+        renderCafeShop();
+        showToast(`${type.cafeIcon} ${type.species} joined your pond!`);
     }
 
     function renderExpeditionsList() {
@@ -1347,7 +1468,7 @@
     }
 
     function handlePondClick(e) {
-        if (state.zenMode || !state.gameStarted) return;
+        if (state.cafeMode || !state.gameStarted) return;
         if (state.isPlacingPad && !e.target.closest('.ui-root') && !e.target.closest('#placing-ui')) {
             placeNewLilyPad(e, null);
             return;
@@ -1552,14 +1673,14 @@
     }
 
     function showToast(msg) {
-        const toast = document.getElementById('zen-toast');
+        const toast = document.getElementById('cafe-toast');
         if (!toast) return;
         toast.textContent = msg;
         toast.style.opacity = '1';
         setTimeout(() => {
             toast.style.opacity = '0';
             setTimeout(() => {
-                toast.textContent = "Double click / double tap anywhere to return home";
+                toast.textContent = "Double-tap anywhere outside menus to leave the cafe";
             }, 800);
         }, 3000);
     }
@@ -1582,7 +1703,7 @@
         }, 1);
 
         const greenhouseMultiplier = state.greenhouseActive ? 1.5 : 1.0;
-        const totalMult = state.mult * state.zenMult * frogBonusMult * greenhouseMultiplier * synergyBonus;
+        const totalMult = state.mult * state.cafeMult * frogBonusMult * greenhouseMultiplier * synergyBonus;
 
         const scoreEl = document.getElementById('score');
         if (scoreEl) scoreEl.innerText = Math.floor(state.ribbits).toLocaleString();
@@ -1621,6 +1742,7 @@
 
         updateDLCModalUI();
         updateExpeditionBadge();
+        updateCafeShopBalance();
     }
 
     function gainRibbits(amt) {
@@ -1866,7 +1988,9 @@
         const input = document.getElementById('admin-frogs');
         const count = input ? parseInt(input.value) || 1 : 1;
         for (let i = 0; i < count; i++) {
-            const pool = (state.greenhouseActive && state.dlcUnlocked) ? ALL_FROG_TYPES : ALL_FROG_TYPES.filter(f => !f.isDLC);
+            const pool = ALL_FROG_TYPES.filter(f =>
+                (!f.isDLC || (state.greenhouseActive && state.dlcUnlocked)) && !f.isCafeExclusive
+            );
             const type = pool[Math.floor(Math.random() * pool.length)];
             state.myFrogs.push({ id: Date.now() + i, typeId: type.id, name: SPIRIT_NAMES[Math.floor(Math.random() * SPIRIT_NAMES.length)], padIndex: -1, outfitId: 'none' });
         }
@@ -1893,7 +2017,7 @@
     }
 
     function handlePadInteraction(padIdx, e) {
-        if (state.zenMode || !state.gameStarted) return;
+        if (state.cafeMode || !state.gameStarted) return;
         if (e) e.stopPropagation();
         
         if (state.isPlacingPad) {
@@ -1934,6 +2058,7 @@
         
         const availablePool = ALL_FROG_TYPES.filter(f => {
             if (f.isDLC && !state.dlcUnlocked) return false;
+            if (f.isCafeExclusive) return false;
             return true;
         });
 
@@ -2074,28 +2199,35 @@
         });
     }
 
-    function handleSpiritRealmExit(e) {
-        if (!state.zenMode) return;
+    function handleCafeExit() {
+        if (!state.cafeMode) return;
         const now = Date.now();
-        if (now - state.lastTapTime < 280) toggleZen(false);
+        if (now - state.lastTapTime < 280) toggleCafe(false);
         state.lastTapTime = now;
     }
 
-    function toggleZen(active) {
-        state.zenMode = active;
-        document.body.classList.toggle('zen-active', active);
-        const detector = document.getElementById('zen-exit-detector');
+    function toggleCafe(active) {
+        state.cafeMode = active;
+        document.body.classList.toggle('cafe-active', active);
+        const detector = document.getElementById('cafe-exit-detector');
+        const cafeModal = document.getElementById('pond-cafe-modal');
+        const shopModal = document.getElementById('cafe-shop-modal');
         if (active) {
-            showToast("✨ Spirit Realm Active!");
-            startZenEcosystem();
-            spawnSpiritKoi();
+            showToast("☕ Welcome to the Pond Cafe!");
+            startCafeEcosystem();
+            spawnCafeLights();
+            if (cafeModal) cafeModal.style.display = 'flex';
             if (detector) {
-                detector.ondblclick = handleSpiritRealmExit;
-                detector.ontouchstart = handleSpiritRealmExit;
+                detector.ondblclick = handleCafeExit;
+                detector.ontouchstart = handleCafeExit;
             }
         } else {
+            if (cafeModal) cafeModal.style.display = 'none';
+            if (shopModal) shopModal.style.display = 'none';
+            const expeditionsModal = document.getElementById('expeditions-modal');
+            if (expeditionsModal) expeditionsModal.style.display = 'none';
             refreshPondFrogs();
-            stopZenEcosystem();
+            stopCafeEcosystem();
             if (detector) {
                 detector.ondblclick = null;
                 detector.ontouchstart = null;
@@ -2104,49 +2236,31 @@
         updateUI();
     }
 
-    function startZenEcosystem() { state.zenMult = 2.0; randomizeWeather(); }
+    function startCafeEcosystem() { state.cafeMult = 2.0; randomizeWeather(); }
+
+    function spawnCafeLights() {
+        const layer = document.getElementById('cafe-layer');
+        if (!layer) return;
+        layer.innerHTML = '';
+        for (let i = 0; i < (REDUCED_EFFECTS ? 4 : 8); i++) {
+            const light = document.createElement('div');
+            light.className = 'cafe-lantern-glow';
+            light.style.left = `${10 + Math.random() * 80}%`;
+            light.style.top = `${10 + Math.random() * 75}%`;
+            light.style.animationDelay = `${Math.random() * 3}s`;
+            layer.appendChild(light);
+        }
+    }
     
-    function stopZenEcosystem() { 
-        state.zenMult = 1.0; 
+    function stopCafeEcosystem() {
+        state.cafeMult = 1.0;
         state.weather = 'idle'; 
         const weatherIcon = document.getElementById('weather-icon');
         if (weatherIcon) weatherIcon.innerText = '☀️';
-        const fishLayer = document.getElementById('fish-layer');
-        if (fishLayer) fishLayer.innerHTML = '';
-    }
-
-    function spawnSpiritKoi() {
-        const fishLayer = document.getElementById('fish-layer');
-        if (!fishLayer) return;
-        fishLayer.innerHTML = '';
-        
-        const koiColours = ['#f97316', '#fbbf24', '#f43f5e', '#ffffff'];
-        
-        for (let i = 0; i < (REDUCED_EFFECTS ? 3 : 5); i++) {
-            const koi = document.createElement('div');
-            koi.className = 'spirit-koi';
-            
-            const colour = koiColours[i % koiColours.length];
-            const topPos = 15 + Math.random() * 70;
-            const duration = 14 + Math.random() * 12;
-            const delay = -(Math.random() * duration);
-            const scale = 0.6 + Math.random() * 0.6;
-            
-            koi.style.top = `${topPos}%`;
-            koi.style.animationDuration = `${duration}s`;
-            koi.style.animationDelay = `${delay}s`;
-            koi.style.transform = `scale(${scale})`;
-            
-            koi.innerHTML = `
-                <svg viewBox="0 0 120 60" style="width: 90px; height: 45px;">
-                    <path d="M110 30 Q90 10 50 25 Q25 30 10 20 Q15 30 5 40 Q25 35 50 35 Q90 50 110 30 Z" fill="${colour}" opacity="0.9"/>
-                    <path d="M15 20 Q0 5 -5 15 Q5 30 10 20 Z" fill="${colour}" opacity="0.8"/>
-                    <path d="M15 35 Q0 50 -5 40 Q5 30 10 35 Z" fill="${colour}" opacity="0.8"/>
-                    <circle cx="95" cy="24" r="3" fill="#ffffff"/>
-                </svg>
-            `;
-            fishLayer.appendChild(koi);
-        }
+        const fxLayer = document.getElementById('fx-layer');
+        if (fxLayer) fxLayer.innerHTML = '';
+        const cafeLayer = document.getElementById('cafe-layer');
+        if (cafeLayer) cafeLayer.innerHTML = '';
     }
 
     function randomizeWeather() {
@@ -2314,8 +2428,8 @@
             const filterSelect = document.getElementById('journal-rarity-select');
             const selectedFilter = filterSelect ? filterSelect.value : 'ALL';
 
-            const raritiesToDisplay = selectedFilter === 'ALL' 
-                ? ["Pond", "Rainforest", "Legendary", "Cosmic", "DLC"] 
+            const raritiesToDisplay = selectedFilter === 'ALL'
+                ? ["Pond", "Rainforest", "Legendary", "Cosmic", "DLC", "Cafe"]
                 : [selectedFilter];
 
             raritiesToDisplay.forEach(rarityName => {
@@ -2396,7 +2510,7 @@
         Object.values(speciesCounts).forEach(count => { if (count >= 2) synergyBonus += (count - 1) * 0.15; });
 
         const ghBonus = state.greenhouseActive ? 1.5 : 1.0;
-        if (passive > 0) gainRibbits((passive * state.mult * state.zenMult * ghBonus * synergyBonus) / 3);
+        if (passive > 0) gainRibbits((passive * state.mult * state.cafeMult * ghBonus * synergyBonus) / 3);
 
         for (let i = 0; i < state.pads; i++) {
             const p = document.getElementById(`pad-${i}`);
