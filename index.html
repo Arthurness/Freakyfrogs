@@ -167,10 +167,19 @@
             box-shadow: 0 7px 0 rgba(69, 26, 3, .55), 0 9px 16px rgba(28,25,23,.3);
             text-align: center; font-family: inherit; font-weight: 700; line-height: 1.05;
             pointer-events: auto; touch-action: none; user-select: none; cursor: grab;
-            will-change: left, top;
+            will-change: left, top; transition: filter .16s ease, transform .16s ease;
         }
+        .cafe-physics-prop { animation: cafe-prop-idle 3.8s ease-in-out infinite; }
+        .cafe-physics-prop:nth-child(2):not(.is-held) { animation-delay: -1.4s; }
+        .cafe-physics-prop:nth-child(3):not(.is-held) { animation-delay: -2.6s; }
+        .cafe-physics-prop:active { filter: brightness(1.1); }
         .cafe-physics-prop:hover { filter: brightness(1.08); }
-        .cafe-physics-prop.is-held { z-index: 20; cursor: grabbing; transform: scale(1.08) rotate(-3deg); }
+        .cafe-physics-prop.is-held { z-index: 20; cursor: grabbing; transform: scale(1.08) rotate(-3deg); animation: none; }
+        .cafe-physics-prop.is-thrown { animation: prop-toss .42s ease-out; }
+        .cafe-physics-prop.is-bounced { animation: prop-bounce .34s ease-out; }
+        @keyframes cafe-prop-idle { 0%,100% { translate: 0 0; } 50% { translate: 0 -3px; } }
+        @keyframes prop-toss { 0% { transform: scale(1) rotate(0); } 35% { transform: scale(1.12,.88) rotate(-9deg); } 100% { transform: scale(1) rotate(5deg); } }
+        @keyframes prop-bounce { 0% { transform: scale(1); } 45% { transform: scale(1.12,.86); } 100% { transform: scale(1); } }
         .cafe-physics-prop.is-unavailable { opacity: .65; }
         .cafe-physics-prop small { max-width: 100%; font-size: .68rem; font-weight: 400; }
         .cafe-tip-prop, .cafe-takeaway-prop { width: 108px; min-height: 92px; padding: 7px; }
@@ -180,6 +189,10 @@
             color: transparent; text-shadow: none;
         }
         .cafe-tip-prop:hover, .cafe-takeaway-prop:hover { filter: drop-shadow(0 5px 5px rgba(69,26,3,.35)); }
+        .cafe-tip-prop:not(.is-held) .cafe-tip-jar-art { animation: cafe-jar-idle 4.3s ease-in-out infinite; }
+        .cafe-tip-prop:not(.is-held) .cafe-tip-jar-art.is-used { animation: cafe-jar-drop .32s ease-out; }
+        @keyframes cafe-jar-drop { 35% { transform: rotate(7deg) scale(1.08); } 70% { transform: rotate(-4deg) scale(.96); } }
+        @keyframes cafe-jar-idle { 0%,90%,100% { rotate: 0deg; } 94% { rotate: 3deg; } 98% { rotate: -2deg; } }
         .cafe-tip-jar-art {
             position: relative; display: block; width: 54px; height: 61px;
             border: 3px solid #78350f; border-radius: 8px 8px 13px 13px;
@@ -200,6 +213,10 @@
             background: linear-gradient(90deg, #fef3c7, #fb923c 46%, #fef3c7);
             border-bottom: 4px solid #9a3412;
         }
+        .cafe-takeaway-prop:not(.is-held) .cafe-takeaway-art { animation: cafe-cup-steam 3s ease-in-out infinite; }
+        .cafe-takeaway-prop:not(.is-held) .cafe-takeaway-art.is-used { animation: cafe-cup-drop .32s ease-out; }
+        @keyframes cafe-cup-drop { 35% { transform: rotate(-7deg) scale(1.08); } 70% { transform: rotate(4deg) scale(.96); } }
+        @keyframes cafe-cup-steam { 0%,100% { translate: 0 0; } 50% { translate: 0 -3px; } }
         .cafe-takeaway-art::before {
             content: ""; position: absolute; top: 5px; left: 18px; width: 13px; height: 17px;
             border-radius: 0 0 50% 50%; background: #92400e;
@@ -218,18 +235,24 @@
             color: #082f49; font-weight: 700; font-size: .82rem;
             box-shadow: 0 7px 0 #0c4a6e, inset 0 0 0 3px rgba(255,255,255,.55);
             touch-action: manipulation;
+            animation: atm-idle 3.8s ease-in-out infinite;
         }
+        @keyframes atm-idle { 0%,100% { translate: 0 0; } 50% { translate: 0 -2px; } }
         .cafe-atm-screen {
             width: 54px; height: 31px; border: 3px solid #075985; border-radius: 6px;
             background: linear-gradient(145deg, #ecfeff, #a5f3fc);
             color: #0369a1; font-size: 1.05rem; line-height: 25px; text-align: center;
+            animation: atm-screen-glow 2.8s ease-in-out infinite alternate;
         }
+        @keyframes atm-screen-glow { to { box-shadow: 0 0 11px rgba(255,255,255,.9); } }
         .cafe-atm-slot {
             width: 38px; height: 7px; border: 2px solid #075985; border-radius: 99px;
             background: #082f49; box-shadow: inset 0 1px rgba(255,255,255,.5);
         }
         .cafe-atm:hover { transform: translateY(-2px); filter: brightness(1.06); }
         .cafe-atm:active { transform: translateY(3px); box-shadow: 0 3px 0 #0c4a6e; }
+        .cafe-atm.is-used { animation: atm-payout .42s ease-out; }
+        @keyframes atm-payout { 35% { translate: 0 4px; } 70% { translate: 0 -2px; } }
         .cafe-coin.is-dispensing { animation: coin-dispense .36s ease-out; }
         @keyframes coin-dispense {
             from { transform: translateY(-35px) scale(.5) rotate(-90deg); opacity: .3; }
@@ -252,6 +275,9 @@
         .cafe-pond-door::before {
             content: "🐸"; display: block; margin-bottom: 5px; font-size: 2.2rem;
         }
+        .cafe-pond-door { animation: door-idle 4.8s ease-in-out infinite; transition: filter .16s, scale .16s; }
+        .cafe-pond-door:active { scale: .96; filter: brightness(1.18); }
+        @keyframes door-idle { 0%,100% { box-shadow: inset 0 0 0 4px rgba(253,230,138,.35), 0 8px 0 rgba(69,26,3,.35); } 50% { box-shadow: inset 0 0 0 4px rgba(253,230,138,.55), 0 8px 0 rgba(69,26,3,.35), 0 0 18px rgba(253,224,71,.2); } }
         .cafe-pond-door::after {
             content: ""; position: absolute; right: 9px; top: 52%; width: 8px; height: 8px;
             border-radius: 50%; background: #fde68a;
@@ -301,6 +327,13 @@
             background: linear-gradient(90deg, #fcd34d, #fef3c7 45%, #fbbf24);
             opacity: .82; pointer-events: none;
         }
+        .park-stage > button, .park-exit, .park-page-button {
+            transition: transform .16s ease, filter .16s ease, background-color .16s ease;
+        }
+        .park-exit:hover:not(:disabled), .park-page-button:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.12); }
+        .park-exit:active, .park-page-button:active:not(:disabled) { transform: translateY(2px) scale(.97); }
+        .park-exit:not(:disabled), .park-page-button:not(:disabled) { animation: park-button-idle 4.5s ease-in-out infinite; }
+        @keyframes park-button-idle { 50% { box-shadow: 0 0 0 3px rgba(253,224,71,.15); } }
         .park-header {
             position: absolute; z-index: 60; top: 12px; left: 50%; transform: translateX(-50%);
             padding: 7px 20px; border: 3px solid #854d0e; border-radius: 18px;
@@ -319,12 +352,17 @@
         .park-platform {
             position: absolute; z-index: 3; pointer-events: none;
             filter: drop-shadow(0 5px 2px rgba(69,26,3,.2));
+            animation: park-prop-idle 4.5s ease-in-out infinite;
         }
+        @keyframes park-prop-idle { 0%,100% { filter: drop-shadow(0 5px 2px rgba(69,26,3,.2)); } 50% { filter: drop-shadow(0 7px 5px rgba(69,26,3,.24)) brightness(1.035); } }
+        .park-platform.is-used { animation: park-prop-used .55s ease-out; }
+        @keyframes park-prop-used { 35% { filter: drop-shadow(0 0 15px rgba(253,224,71,.85)) brightness(1.2); } }
         .park-bench {
             width: 22%; height: 62px; bottom: 20%; border: 7px solid #7c2d12;
             border-top: 15px solid #fb7185; border-radius: 12px 12px 5px 5px;
             background: repeating-linear-gradient(90deg, #fb923c 0 18px, #ea580c 19px 22px);
             box-shadow: inset 0 5px rgba(255,255,255,.38), 0 8px 0 rgba(120,53,15,.28);
+            animation-delay: -.8s;
         }
         .park-bench::before, .park-bench::after {
             content: ""; position: absolute; top: 25px; bottom: -19px; width: 8px; background: #7c2d12;
@@ -343,14 +381,16 @@
             transform: skewY(-8deg);
             box-shadow: 8px 8px 0 rgba(131,24,67,.25), inset 4px 0 rgba(255,255,255,.42);
             transition: filter .2s;
+            animation-delay: -2s;
         }
-        .park-slide.is-sliding { filter: drop-shadow(0 0 18px #f0abfc) saturate(1.5); }
+        .park-slide.is-sliding { animation: park-prop-used .55s ease-out; filter: drop-shadow(0 0 18px #f0abfc) saturate(1.5); }
         .park-swing {
             left: 26%; top: 23%; width: 112px; height: 170px;
             border-top: 10px solid #7c2d12;
             background: linear-gradient(72deg, transparent 47%, #b45309 48% 52%, transparent 53%),
                         linear-gradient(108deg, transparent 47%, #b45309 48% 52%, transparent 53%);
             transform-origin: top center;
+            animation-delay: -1.5s;
         }
         .park-swing.is-swinging { animation: park-swing-sway 1.1s ease-in-out infinite alternate; }
         @keyframes park-swing-sway { from { transform: rotate(-13deg); } to { transform: rotate(13deg); } }
@@ -364,7 +404,9 @@
             pointer-events: none;
             filter: drop-shadow(0 7px 4px rgba(69,26,3,.22));
             transition: filter .3s;
+            animation: park-balloon-idle 4s ease-in-out infinite;
         }
+        @keyframes park-balloon-idle { 0%,100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-7px) rotate(1deg); } }
         .park-balloon-envelope {
             position: absolute; left: 14px; top: 0; width: 92px; height: 112px;
             border: 5px solid #9d174d; border-radius: 50% 50% 45% 45%;
@@ -383,6 +425,8 @@
             color: #713f12; font-size: 1.2rem; text-align: center; line-height: 28px;
             box-shadow: inset 0 4px rgba(255,255,255,.35), 0 4px 0 rgba(69,26,3,.25);
         }
+        .park-balloon-basket.is-used { animation: park-basket-pop .5s ease-out; }
+        @keyframes park-basket-pop { 35% { transform: translateY(-9px) rotate(-5deg); } 70% { transform: translateY(3px) rotate(3deg); } }
         .park-balloon.is-carrying { animation: park-balloon-ride 1.3s ease-in-out infinite alternate; filter: drop-shadow(0 0 16px #fef08a); }
         @keyframes park-balloon-ride { to { transform: translateY(-18px) rotate(4deg); } }
         .park-floor {
@@ -395,14 +439,28 @@
             align-items: center; justify-content: center; width: 62px; height: 72px; padding: 0;
             border: 0; background: transparent; color: #fff; touch-action: none;
             text-shadow: 0 2px 3px rgba(0,0,0,.7); cursor: grab; will-change: left, top;
+            animation: park-frog-idle 3.2s ease-in-out infinite;
+            transition: filter .15s ease;
         }
+        @keyframes park-frog-idle { 0%,100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-2px) rotate(1deg); } }
+        .park-frog:nth-child(2n) { animation-delay: -1.1s; }
+        .park-frog:nth-child(3n) { animation-delay: -2.2s; }
+        .park-frog:active:not(.is-held) { filter: brightness(1.18); }
         .park-frog.is-held { z-index: 40; cursor: grabbing; }
+        .park-frog.is-held, .park-frog.is-riding { animation: none; }
+        .park-frog.is-thrown { animation: frog-toss .48s cubic-bezier(.2,.8,.25,1); }
+        .park-frog.is-bounced { animation: frog-bounce .38s ease-out; }
+        @keyframes frog-toss { 0% { transform: rotate(0) scale(1); } 35% { transform: rotate(-12deg) scale(1.16,.88); } 100% { transform: rotate(5deg) scale(1); } }
+        @keyframes frog-bounce { 0% { transform: scale(1); } 40% { transform: scale(1.12,.84); } 100% { transform: scale(1); } }
         .park-frog.is-seated { z-index: 15; }
         .park-frog.is-seated .frog-sprite { animation: park-frog-chill 1.3s ease-in-out infinite alternate; }
         @keyframes park-frog-chill { to { transform: translateY(-3px) rotate(4deg); } }
         .park-frog.is-riding { z-index: 18; }
         .park-frog.is-riding .frog-sprite { animation: park-frog-giggle .36s ease-in-out infinite alternate; }
         @keyframes park-frog-giggle { to { transform: rotate(12deg) translateY(-3px); } }
+        .cafe-world-board { transition: transform .16s ease, filter .16s ease; animation: cafe-board-idle 4.2s ease-in-out infinite; }
+        .cafe-world-board:active { transform: translateY(3px) scale(.98); filter: brightness(1.1); }
+        @keyframes cafe-board-idle { 50% { box-shadow: 0 10px 0 rgba(69,26,3,.34), 0 16px 27px rgba(28,25,23,.3); } }
         .park-frog .frog-sprite { width: 54px; height: 54px; pointer-events: none; }
         .park-frog-name {
             max-width: 75px; overflow: hidden; text-overflow: ellipsis;
@@ -428,6 +486,14 @@
             opacity: 0; transition: opacity .2s;
         }
         .park-activity.is-visible { opacity: 1; }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                scroll-behavior: auto !important;
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .01ms !important;
+            }
+        }
         .cafe-keeper-prop {
             width: 112px; min-height: 116px; padding: 5px;
             border: 0; background: transparent; box-shadow: none; color: #fff7ed;
@@ -451,8 +517,10 @@
             position: absolute; z-index: 30; top: 18px; left: 18px; padding: 9px 16px;
             border: 3px solid #fef3c7; border-radius: 999px; background: #78350f;
             color: #fef3c7; font-weight: 700; pointer-events: auto;
+            transition: transform .16s ease, filter .16s ease;
         }
         .cafe-exit-board:hover { background: #92400e; }
+        .cafe-exit-board:active { transform: translateY(2px) scale(.97); filter: brightness(1.15); }
         @media (max-width: 700px) {
             .cafe-building { top: 13%; width: 92vw; height: 53%; }
             .cafe-roof { left: -12px; right: -12px; height: 66px; }
@@ -2839,9 +2907,11 @@
     function dispenseCafeCoin() {
         if (!state.cafeMode || state.parkMode) return;
         const scene = document.getElementById('cafe-scene');
+        const atm = document.querySelector('.cafe-atm');
         const atmSlot = document.querySelector('.cafe-atm-slot');
         const layer = document.getElementById('cafe-physics-layer');
-        if (!scene || !atmSlot || !layer) return;
+        if (!scene || !atm || !atmSlot || !layer) return;
+        playTransientAnimation(atm, 'is-used');
 
         const outstandingCoins = [...cafePhysicsProps.values()]
             .filter(prop => prop.element.classList.contains('cafe-coin')).length;
@@ -2876,6 +2946,9 @@
         coin.addEventListener('pointermove', moveCafeProp);
         coin.addEventListener('pointerup', endCafePropDrag);
         coin.addEventListener('pointercancel', cancelCafePropDrag);
+        coin.addEventListener('animationend', event => {
+            if (event.animationName === 'coin-dispense') coin.classList.remove('is-dispensing');
+        });
         layer.appendChild(coin);
         cafePhysicsProps.set(id, prop);
         requestCafePhysicsFrame();
@@ -2940,13 +3013,16 @@
         prop.pointerId = null;
         prop.element.classList.remove('is-held');
         prop.element.dataset.suppressClickUntil = prop.moved ? String(Date.now() + 350) : '0';
-        if (allowFlick && prop.element.classList.contains('cafe-coin') && prop.moved) tryCafeCoinDeposit(prop);
+        const deposited = allowFlick && prop.element.classList.contains('cafe-coin') && prop.moved
+            ? tryCafeCoinDeposit(prop)
+            : false;
+        if (prop.moved && !deposited) playTransientAnimation(prop.element, 'is-thrown');
         requestCafePhysicsFrame();
     }
 
     function tryCafeCoinDeposit(coin) {
         const scene = document.getElementById('cafe-scene');
-        if (!scene || !state.cafeMode) return;
+        if (!scene || !state.cafeMode) return false;
         const coinCenterX = coin.x + coin.width / 2;
         const coinCenterY = coin.y + coin.height / 2;
         const targets = [
@@ -2965,14 +3041,14 @@
                 coinCenterY >= top - coin.height * 0.3 &&
                 coinCenterY <= top + rect.height * 0.38;
         });
-        if (!target) return;
+        if (!target) return false;
 
         const accepted = target.action === 'tips' ? claimCafeTips() : orderCafeTakeaway();
         if (!accepted) {
             showToast(target.action === 'tips'
                 ? 'The tip jar is resting for a moment.'
                 : 'The takeaway needs 8,000 Ribbits and must be ready.');
-            return;
+            return false;
         }
 
         coin.resting = true;
@@ -2983,6 +3059,30 @@
             cafePhysicsProps.delete(coin.element.id);
             coin.element.remove();
         }, 240);
+        playTransientAnimation(target.id === 'cafe-tip-button' ? document.querySelector('.cafe-tip-jar-art') : document.querySelector('.cafe-takeaway-art'), 'is-used');
+        return true;
+    }
+
+    function playTransientAnimation(element, className) {
+        if (!element) return;
+        element.classList.remove(className);
+        void element.offsetWidth;
+        element.classList.add(className);
+        const animationNames = {
+            'is-bounced': element.classList.contains('park-frog') ? ['frog-bounce'] : ['prop-bounce'],
+            'is-thrown': element.classList.contains('park-frog') ? ['frog-toss'] : ['prop-toss'],
+            'is-used': element.classList.contains('cafe-atm') ? ['atm-payout'] :
+                element.classList.contains('cafe-tip-jar-art') ? ['cafe-jar-drop'] :
+                element.classList.contains('cafe-takeaway-art') ? ['cafe-cup-drop'] :
+                element.classList.contains('park-balloon-basket') ? ['park-basket-pop'] : ['park-prop-used']
+        };
+        const expected = animationNames[className] || [];
+        const onAnimationEnd = event => {
+            if (event.target !== element || !expected.includes(event.animationName)) return;
+            element.classList.remove(className);
+            element.removeEventListener('animationend', onAnimationEnd);
+        };
+        element.addEventListener('animationend', onAnimationEnd);
     }
 
     function handleCafePhysicalClick(event, action) {
@@ -3036,9 +3136,11 @@
                 prop.x = sceneRect.width - prop.width;
                 prop.vx = -Math.abs(prop.vx) * 0.55;
             }
+            let bounced = false;
             if (prop.y < 0) {
                 prop.y = 0;
                 prop.vy = Math.abs(prop.vy) * 0.45;
+                bounced = true;
             }
 
             const overlapsBar = prop.x + prop.width > barLeft && prop.x < barRight;
@@ -3046,6 +3148,7 @@
                 prop.y = barY - prop.height;
                 prop.vy = Math.abs(prop.vy) * 0.34;
                 prop.vx *= 0.72;
+                bounced = true;
                 if (prop.vy < 70 && Math.abs(prop.vx) < 14) {
                     prop.vy = 0;
                     prop.vx = 0;
@@ -3055,6 +3158,7 @@
                 prop.y = floorY - prop.height;
                 prop.vy = Math.abs(prop.vy) * 0.3;
                 prop.vx *= 0.8;
+                bounced = true;
                 if (prop.vy < 70 && Math.abs(prop.vx) < 14) {
                     prop.vy = 0;
                     prop.vx = 0;
@@ -3069,6 +3173,7 @@
             }
             prop.element.style.left = `${prop.x}px`;
             prop.element.style.top = `${prop.y}px`;
+            if (bounced) playTransientAnimation(prop.element, 'is-bounced');
         });
 
         if (moving) requestCafePhysicsFrame();
@@ -3194,7 +3299,24 @@
         const prop = parkPhysicsProps.get(Number(event.currentTarget.dataset.frogId)) ||
             [...parkPhysicsProps.values()].find(candidate => candidate.element === event.currentTarget);
         if (!prop) return;
-        const bounds = document.getElementById('park-stage').getBoundingClientRect();
+        const stage = document.getElementById('park-stage');
+        const bounds = stage.getBoundingClientRect();
+        if (prop.swingUntil) {
+            const swing = stage.querySelector('.park-swing');
+            if (swing) swing.classList.remove('is-swinging');
+        }
+        if (prop.slideUntil) {
+            const slide = stage.querySelector('.park-slide');
+            if (slide) slide.classList.remove('is-sliding');
+        }
+        if (prop.balloonUntil) {
+            const balloon = stage.querySelector('.park-balloon');
+            if (balloon) balloon.classList.remove('is-carrying');
+        }
+        prop.swingUntil = 0;
+        prop.slideUntil = 0;
+        prop.balloonUntil = 0;
+        prop.element.classList.remove('is-seated', 'is-riding');
         prop.dragging = true;
         prop.resting = false;
         prop.pointerId = event.pointerId;
@@ -3250,6 +3372,7 @@
             prop.vx = 0;
             prop.vy = 0;
         } else if (prop.moved) {
+            playTransientAnimation(prop.element, 'is-thrown');
             playParkEquipment(prop);
         }
         requestParkPhysicsFrame();
@@ -3294,6 +3417,7 @@
         prop.vy = 0;
         prop.resting = true;
         prop.element.classList.remove('is-seated', 'is-riding');
+        if (equipment.className !== 'park-swing') playTransientAnimation(equipment.element, 'is-used');
 
         if (equipment.className === 'park-bench') {
             prop.x = Math.max(0, Math.min(stageRect.width - prop.width, equipment.centerX - stageRect.left - prop.width / 2));
@@ -3452,6 +3576,7 @@
             );
             if (overlapsPlatform) landingY = Math.min(landingY, overlapsPlatform.top);
             if (prop.y + prop.height >= landingY) {
+                if (Math.abs(prop.vy) > 95) playTransientAnimation(prop.element, 'is-bounced');
                 if (overlapsPlatform && overlapsPlatform.element.classList.contains('park-bench')) {
                     prop.element.classList.add('is-seated');
                 } else {
