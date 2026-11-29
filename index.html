@@ -63,6 +63,43 @@
             cursor: pointer; opacity: 0; touch-action: none;
         }
         #pond-container.visible { opacity: 1; }
+        #rift-layer { position: absolute; inset: 0; z-index: 45; pointer-events: none; overflow: hidden; }
+        .rift-mote {
+            position: absolute; width: 58px; height: 58px; display: grid; place-items: center;
+            border: 0; border-radius: 50%; background: transparent; color: #fff7ad;
+            font-size: 2rem; cursor: pointer; pointer-events: auto; touch-action: manipulation;
+            filter: drop-shadow(0 0 7px #c084fc) drop-shadow(0 0 17px #e879f9);
+            animation: rift-mote-drift 1.8s ease-in-out infinite alternate;
+        }
+        .rift-mote:nth-child(even) { animation-delay: -.8s; }
+        .rift-mote:hover { transform: scale(1.25); }
+        .rift-mote:active { transform: scale(.8); }
+        @keyframes rift-mote-drift { to { translate: 0 -12px; rotate: 18deg; } }
+        .moonwell-prop {
+            position: absolute; z-index: 25; right: 4%; bottom: 23%;
+            width: 108px; min-height: 120px; padding: 8px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+            border: 4px solid #d8b4fe; border-radius: 45% 45% 28% 28%;
+            background: radial-gradient(ellipse at 50% 35%, #312e81, #1e1b4b 75%);
+            color: #fef3c7; box-shadow: inset 0 0 0 4px rgba(255,255,255,.16), 0 8px 0 #312e81, 0 0 22px rgba(192,132,252,.45);
+            font-weight: 800; cursor: pointer; pointer-events: auto;
+            animation: moonwell-glow 3s ease-in-out infinite alternate;
+        }
+        .moonwell-prop:active { transform: translateY(4px) scale(.97); }
+        .moonwell-stone { font-size: 2.2rem; line-height: 1; }
+        .moonwell-prop small { font-size: .62rem; color: #e9d5ff; }
+        @keyframes moonwell-glow { to { filter: brightness(1.2) drop-shadow(0 0 10px #c084fc); } }
+        .rarity-forge-card {
+            display: flex; align-items: center; gap: 12px; padding: 12px;
+            border: 1px solid rgba(216,180,254,.35); border-radius: 18px;
+            background: linear-gradient(110deg, rgba(49,46,129,.65), rgba(30,27,75,.72));
+            text-align: left;
+        }
+        .rarity-forge-card .forge-frog { width: 58px; height: 58px; flex: 0 0 58px; }
+        .rarity-forge-card .forge-details { min-width: 0; flex: 1; }
+        .rarity-forge-card .forge-name { overflow: hidden; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+        .rarity-forge-card .forge-upgrade { min-width: 118px; padding: 9px 10px; border-radius: 12px; background: #c084fc; color: #1e1b4b; font-size: .75rem; font-weight: 900; }
+        .rarity-forge-card .forge-upgrade:disabled { opacity: .4; cursor: not-allowed; }
 
         body.theme-greenhouse #pond-container {
             background: radial-gradient(circle at 50% 30%, #34d399 0%, #059669 40%, #022c22 100%) !important;
@@ -706,6 +743,13 @@
         .cafe-exit-board:hover { background: #92400e; }
         .cafe-exit-board:active { transform: translateY(2px) scale(.97); filter: brightness(1.15); }
         @media (max-width: 700px) {
+            .moonwell-prop { right: 2%; bottom: 27%; width: 72px; min-height: 88px; padding: 4px; border-width: 3px; }
+            .moonwell-stone { font-size: 1.65rem; }
+            .moonwell-prop small { font-size: .5rem; }
+            .rift-mote { width: 64px; height: 64px; }
+            .rarity-forge-card { gap: 7px; padding: 8px; }
+            .rarity-forge-card .forge-frog { width: 44px; height: 44px; flex-basis: 44px; }
+            .rarity-forge-card .forge-upgrade { min-width: 88px; padding: 7px 5px; font-size: .65rem; }
             .cafe-building { top: 13%; width: 92vw; height: 53%; }
             .cafe-roof { left: -12px; right: -12px; height: 66px; }
             .cafe-sign { top: -47px; font-size: 1.2rem; }
@@ -958,6 +1002,13 @@
     <div id="fx-layer"></div>
     <div id="botanical-layer"></div>
     <div id="spirit-layer"></div>
+    <div id="rift-layer" aria-label="Tap the falling star motes to collect star shards"></div>
+    <button id="moonwell-prop" class="moonwell-prop" type="button" onclick="event.stopPropagation(); openMoonwell()" aria-label="Moonwell rarity forge">
+        <span class="moonwell-stone" aria-hidden="true">🌙</span>
+        <span>MOONWELL</span>
+        <strong><span id="moonwell-shard-count">0</span> ✦</strong>
+        <small id="moonwell-event-status">Starfall soon</small>
+    </button>
     <div id="game-center" class="absolute inset-0 pointer-events-none">
         <div id="main-cluster" class="relative w-full h-full pointer-events-none">
             <div class="lily-pad" id="pad-0" onclick="handlePadInteraction(0, event)" style="left: calc(50% - 60px); top: calc(50% - 50px);"></div>
@@ -1056,6 +1107,23 @@
                 </div>
             </div>
         </div>
+    </div>
+</div>
+
+<!-- MOONWELL / FROG RARITY FORGE -->
+<div id="moonwell-modal" class="modal-overlay">
+    <div class="modal-content !max-w-3xl !bg-indigo-950 !border-purple-300 text-left">
+        <div class="flex justify-between items-center gap-3 mb-3">
+            <h2 class="text-2xl md:text-3xl font-bold text-purple-200">🌙 The Moonwell</h2>
+            <button type="button" onclick="closeMoonwell()" class="text-3xl opacity-70 hover:opacity-100" aria-label="Close Moonwell">&times;</button>
+        </div>
+        <p class="text-sm text-indigo-100 mb-3">Catch the Starfall motes in your pond or claim expeditions to earn Star Shards. Spend shards and Ribbits to raise a frog's rarity. Their familiar look stays the same; their pond bonus grows stronger.</p>
+        <div class="flex justify-between items-center rounded-xl bg-white/10 px-4 py-3 mb-3">
+            <span class="font-bold text-yellow-100">🌙 Star Shards: <strong id="moonwell-modal-shards">0</strong></span>
+            <span class="font-bold text-emerald-200">🐸 Ribbits: <strong id="moonwell-modal-ribbits">0</strong></span>
+        </div>
+        <div id="moonwell-frog-list" class="space-y-2 max-h-[55vh] overflow-y-auto pr-1"></div>
+        <div id="moonwell-empty" class="hidden py-8 text-center text-indigo-200">Your frogs are already at their natural rarity ceiling. Catch more wild frogs to find one ready to ascend!</div>
     </div>
 </div>
 
@@ -1654,6 +1722,10 @@
         cafeTreatActive: false,
         cafeUpgrades: 0,
         cafeFeaturedFrogId: null,
+        starShards: 0,
+        starfallUntil: 0,
+        starfallNextAt: 0,
+        starfallMotesRemaining: 0,
         gardenGlowReadyAt: 0,
         gardenGlowCollected: 0,
         expeditions: [
@@ -1667,11 +1739,16 @@
     const PARK_FROGS_PER_PAGE = 45;
     const FROG_BOND_MAX_LEVEL = 10;
     const FROG_BOND_COOLDOWN_MS = 4_000;
+    const FROG_RARITY_RANKS = ['Pond', 'Rainforest', 'Legendary', 'Cosmic'];
+    const STARFALL_MOTE_COUNT = 5;
+    const STARFALL_DURATION_MS = 35_000;
+    const STARFALL_INTERVAL_MS = 180_000;
     const CAFE_TIP_COOLDOWN_MS = 60_000;
     const CAFE_TAKEAWAY_COST = 8_000;
     const CAFE_TAKEAWAY_DURATION_MS = 5 * 60_000;
     const cafePhysicsProps = new Map();
     let cafeCoinSequence = 0;
+    let starfallMoteSequence = 0;
     let parkGlowTimer = 0;
     const parkPhysicsProps = new Map();
     const parkFrogPositions = new Map();
@@ -1788,8 +1865,9 @@
     }
 
     function getRarityBadge(rarity) {
-        const cls = `rarity-${(rarity || 'pond').toLowerCase()}`;
-        return `<span class="rarity-tag ${cls}">${rarity || 'Pond'}</span>`;
+        const safeRarity = FROG_RARITY_RANKS.includes(rarity) ? rarity : ['DLC', 'Cafe'].includes(rarity) ? rarity : 'Pond';
+        const cls = `rarity-${safeRarity.toLowerCase()}`;
+        return `<span class="rarity-tag ${cls}">${safeRarity}</span>`;
     }
 
     function resetGameState() {
@@ -1807,6 +1885,10 @@
         state.cafeTreatActive = false;
         state.cafeUpgrades = 0;
         state.cafeFeaturedFrogId = null;
+        state.starShards = 0;
+        state.starfallUntil = 0;
+        state.starfallNextAt = 0;
+        state.starfallMotesRemaining = 0;
         state.gardenGlowReadyAt = 0;
         state.gardenGlowCollected = 0;
         state.evoGoal = 100;
@@ -1814,6 +1896,7 @@
         document.body.classList.remove('cafe-active');
         const cafeLayer = document.getElementById('cafe-layer');
         if (cafeLayer) cafeLayer.innerHTML = '';
+        document.getElementById('rift-layer')?.replaceChildren();
         state.weather = 'idle';
         state.myFrogs = [];
         state.unlockedOutfits = ['none'];
@@ -1837,6 +1920,7 @@
     function startGame() {
         state.gameStarted = true;
         if (!state.pondEventNextAt) state.pondEventNextAt = Date.now() + 45000;
+        if (!state.starfallNextAt) state.starfallNextAt = Date.now() + 30_000;
         
         if (localStorage.getItem("dlc_greenhouse_unlocked") === "true") {
             state.dlcUnlocked = true;
@@ -1953,6 +2037,223 @@
 
     function getCafeUpgradeCost() {
         return Math.ceil(getProgressionScaledCost(25_000) * Math.pow(1.8, state.cafeUpgrades));
+    }
+
+    function getFrogRarityInfo(frog) {
+        const type = ALL_FROG_TYPES.find(candidate => candidate.id === frog.typeId);
+        const baseRank = type ? FROG_RARITY_RANKS.indexOf(type.rarity) : -1;
+        const boost = baseRank < 0 ? 0 : Math.max(0, Math.min(FROG_RARITY_RANKS.length - 1 - baseRank,
+            Math.floor(Number(frog.rarityBoost) || 0)));
+        return {
+            type,
+            baseRank,
+            boost,
+            rank: baseRank < 0 ? -1 : baseRank + boost,
+            rarity: baseRank < 0 ? (type?.rarity || 'Pond') : FROG_RARITY_RANKS[baseRank + boost]
+        };
+    }
+
+    function getFrogRarityUpgradeCost(rank) {
+        const shardCosts = [2, 5, 9];
+        const ribbitCosts = [5_000, 25_000, 100_000];
+        return {
+            shards: shardCosts[rank] || 0,
+            ribbits: getProgressionScaledCost(ribbitCosts[rank] || 0)
+        };
+    }
+
+    function getExpeditionShardReward(expedition) {
+        if (Number.isFinite(expedition.rewardStarShards)) return expedition.rewardStarShards;
+        if (expedition.durationSec >= 300) return 4;
+        if (expedition.durationSec >= 90) return 2;
+        return 1;
+    }
+
+    function updateMoonwellHUD() {
+        const shards = document.getElementById('moonwell-shard-count');
+        const status = document.getElementById('moonwell-event-status');
+        const button = document.getElementById('moonwell-prop');
+        if (shards) shards.textContent = Math.floor(state.starShards).toLocaleString();
+        if (status) {
+            if (state.starfallUntil > Date.now()) {
+                status.textContent = `STARFALL · ${state.starfallMotesRemaining} left`;
+            } else {
+                const seconds = Math.max(0, Math.ceil((state.starfallNextAt - Date.now()) / 1000));
+                status.textContent = seconds ? `Starfall in ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}` : 'Starfall soon';
+            }
+        }
+        if (button) button.setAttribute('aria-label', `Moonwell rarity forge. ${Math.floor(state.starShards)} Star Shards.`);
+    }
+
+    function openMoonwell() {
+        if (!state.gameStarted || state.cafeMode || state.parkMode) return;
+        renderMoonwell();
+        const modal = document.getElementById('moonwell-modal');
+        if (modal) modal.style.display = 'flex';
+    }
+
+    function closeMoonwell() {
+        const modal = document.getElementById('moonwell-modal');
+        if (modal) modal.style.display = 'none';
+    }
+
+    function renderMoonwell() {
+        const list = document.getElementById('moonwell-frog-list');
+        const empty = document.getElementById('moonwell-empty');
+        const shards = document.getElementById('moonwell-modal-shards');
+        const ribbits = document.getElementById('moonwell-modal-ribbits');
+        if (!list) return;
+        list.replaceChildren();
+        if (shards) shards.textContent = Math.floor(state.starShards).toLocaleString();
+        if (ribbits) ribbits.textContent = Math.floor(state.ribbits).toLocaleString();
+
+        const eligibleFrogs = state.myFrogs.filter(frog => {
+            const { type, baseRank } = getFrogRarityInfo(frog);
+            return type && baseRank >= 0 && !type.isDLC && !type.isCafeExclusive;
+        });
+        if (empty) {
+            empty.classList.toggle('hidden', eligibleFrogs.length > 0);
+            empty.textContent = state.myFrogs.length
+                ? 'Cafe and greenhouse-exclusive frogs keep their special rarity. Catch a wild frog to begin its ascent!'
+                : 'Catch your first wild frog, then bring it here to begin its ascent.';
+        }
+        eligibleFrogs.forEach(frog => {
+            const { type, boost, rank, rarity } = getFrogRarityInfo(frog);
+            const card = document.createElement('div');
+            card.className = 'rarity-forge-card';
+            const preview = document.createElement('div');
+            preview.className = `forge-frog ${type.effectClass || ''}`;
+            preview.innerHTML = getFrogSVG(type, frog.outfitId || 'none', frog.isZelda);
+            const details = document.createElement('div');
+            details.className = 'forge-details';
+            const name = document.createElement('div');
+            name.className = 'forge-name';
+            name.textContent = frog.name || type.species;
+            const badge = document.createElement('div');
+            badge.innerHTML = getRarityBadge(rarity);
+            const level = document.createElement('div');
+            level.className = 'text-xs text-indigo-100 mt-1';
+            level.textContent = `Rarity ${rank + 1}/4 · +${boost * 15}% frog bonus`;
+            details.append(name, badge, level);
+
+            const upgrade = document.createElement('button');
+            upgrade.type = 'button';
+            upgrade.className = 'forge-upgrade';
+            upgrade.dataset.frogId = String(frog.id);
+            if (rank >= FROG_RARITY_RANKS.length - 1) {
+                upgrade.textContent = 'COSMIC MAX';
+                upgrade.disabled = true;
+            } else {
+                const cost = getFrogRarityUpgradeCost(rank);
+                const onExpedition = state.expeditions.some(expedition => expedition.activeFrogId === frog.id);
+                upgrade.textContent = `Ascend → ${FROG_RARITY_RANKS[rank + 1]} · ${cost.shards}✦ / ${cost.ribbits.toLocaleString()}🐸`;
+                upgrade.disabled = onExpedition || state.starShards < cost.shards || state.ribbits < cost.ribbits;
+                upgrade.title = onExpedition ? 'This frog must return from its expedition first.' : '';
+                upgrade.addEventListener('click', () => upgradeFrogRarity(frog.id));
+            }
+            card.append(preview, details, upgrade);
+            list.appendChild(card);
+        });
+        updateMoonwellUpgradeButtons();
+    }
+
+    function updateMoonwellUpgradeButtons() {
+        document.querySelectorAll('.forge-upgrade[data-frog-id]').forEach(button => {
+            const frogId = Number(button.dataset.frogId);
+            const frog = state.myFrogs.find(friend => friend.id === frogId);
+            if (!frog) return;
+            const { rank } = getFrogRarityInfo(frog);
+            if (rank >= FROG_RARITY_RANKS.length - 1) return;
+            const cost = getFrogRarityUpgradeCost(rank);
+            const onExpedition = state.expeditions.some(expedition => expedition.activeFrogId === frog.id);
+            button.disabled = onExpedition || state.starShards < cost.shards || state.ribbits < cost.ribbits;
+            button.title = onExpedition ? 'This frog must return from its expedition first.' : '';
+            button.textContent = `Ascend → ${FROG_RARITY_RANKS[rank + 1]} · ${cost.shards}✦ / ${cost.ribbits.toLocaleString()}🐸`;
+        });
+    }
+
+    function upgradeFrogRarity(frogId) {
+        const frog = state.myFrogs.find(friend => friend.id === frogId);
+        if (!frog || state.expeditions.some(expedition => expedition.activeFrogId === frog.id)) return;
+        const { type, rank, boost } = getFrogRarityInfo(frog);
+        if (!type || type.isDLC || type.isCafeExclusive || rank < 0 || rank >= FROG_RARITY_RANKS.length - 1) return;
+        const cost = getFrogRarityUpgradeCost(rank);
+        if (state.starShards < cost.shards || state.ribbits < cost.ribbits) return;
+        state.starShards -= cost.shards;
+        state.ribbits -= cost.ribbits;
+        frog.rarityBoost = boost + 1;
+        refreshPondFrogs();
+        updateUI();
+        renderMoonwell();
+        const compendium = document.getElementById('compendium-modal');
+        if (compendium && compendium.style.display === 'flex' && state.activeCompendiumTab === 'friends') {
+            renderCompendiumContent();
+        }
+        showToast(`🌙 ${frog.name || type.species} ascended to ${FROG_RARITY_RANKS[rank + 1]} rarity!`);
+    }
+
+    function spawnStarfallMote() {
+        const layer = document.getElementById('rift-layer');
+        if (!layer) return;
+        const mote = document.createElement('button');
+        mote.type = 'button';
+        mote.className = 'rift-mote';
+        mote.dataset.moteId = String(++starfallMoteSequence);
+        mote.textContent = '✦';
+        mote.setAttribute('aria-label', 'Collect a Starfall shard');
+        mote.style.left = `${10 + Math.random() * 78}%`;
+        mote.style.top = `${22 + Math.random() * 56}%`;
+        mote.addEventListener('click', collectStarfallMote);
+        layer.appendChild(mote);
+    }
+
+    function collectStarfallMote(event) {
+        event.stopPropagation();
+        if (!state.gameStarted || state.starfallUntil <= Date.now() || state.starfallMotesRemaining <= 0) return;
+        event.currentTarget.remove();
+        state.starfallMotesRemaining--;
+        state.starShards++;
+        updateMoonwellHUD();
+        updateMoonwellUpgradeButtons();
+        if (document.getElementById('moonwell-modal')?.style.display === 'flex') renderMoonwell();
+        showToast('✦ Starfall caught! +1 Star Shard');
+        if (!state.starfallMotesRemaining) finishStarfallEvent();
+    }
+
+    function startStarfallEvent() {
+        state.starfallUntil = Date.now() + STARFALL_DURATION_MS;
+        state.starfallMotesRemaining = STARFALL_MOTE_COUNT;
+        const layer = document.getElementById('rift-layer');
+        if (layer) layer.replaceChildren();
+        for (let i = 0; i < STARFALL_MOTE_COUNT; i++) spawnStarfallMote();
+        updateMoonwellHUD();
+        showToast('🌠 Starfall! Tap the glowing motes before they fade!');
+    }
+
+    function finishStarfallEvent() {
+        state.starfallUntil = 0;
+        state.starfallMotesRemaining = 0;
+        state.starfallNextAt = Date.now() + STARFALL_INTERVAL_MS;
+        document.getElementById('rift-layer')?.replaceChildren();
+        updateMoonwellHUD();
+    }
+
+    function updateStarfallEvent() {
+        if (!state.gameStarted || state.cafeMode || state.parkMode) return;
+        const now = Date.now();
+        if (state.starfallUntil > now) {
+            const layer = document.getElementById('rift-layer');
+            if (layer && !layer.childElementCount && state.starfallMotesRemaining) {
+                for (let i = 0; i < state.starfallMotesRemaining; i++) spawnStarfallMote();
+            }
+            updateMoonwellHUD();
+        } else if (state.starfallUntil) {
+            finishStarfallEvent();
+        } else if (now >= state.starfallNextAt) {
+            startStarfallEvent();
+        } else {
+            updateMoonwellHUD();
+        }
     }
 
     function getFrogBondLevel(frog) {
@@ -2306,7 +2607,7 @@
             item.innerHTML = `
                 <div class="flex justify-between items-center">
                     <div class="font-bold text-lg text-white">${ex.title}</div>
-                    <div class="text-xs font-bold text-yellow-300">+${ex.rewardRibbits.toLocaleString()} 🐸 & +${ex.rewardMultBonus}x Mult</div>
+                            <div class="text-xs font-bold text-yellow-300">+${ex.rewardRibbits.toLocaleString()} 🐸 · +${ex.rewardMultBonus}x · +${getExpeditionShardReward(ex)}✦</div>
                 </div>
                 <div class="text-xs text-emerald-100">${ex.desc}</div>
                 ${actionHtml}
@@ -2354,10 +2655,13 @@
         ex.startTime = 0;
         gainRibbits(ex.rewardRibbits);
         state.mult += ex.rewardMultBonus;
+        const starShards = getExpeditionShardReward(ex);
+        state.starShards += starShards;
 
         renderExpeditionsList();
         updateUI();
-        showToast(`🎉 Expedition Claimed! +${ex.rewardRibbits.toLocaleString()} Ribbits & +${ex.rewardMultBonus}x Multiplier!`);
+        if (document.getElementById('moonwell-modal')?.style.display === 'flex') renderMoonwell();
+        showToast(`🎉 Expedition claimed! +${ex.rewardRibbits.toLocaleString()} Ribbits, +${ex.rewardMultBonus}x, +${starShards} Star Shards!`);
     }
 
     function openWardrobe(frogId) {
@@ -2765,7 +3069,8 @@
         const frogBonusMult = placedFrogs.reduce((acc, f) => {
             const type = ALL_FROG_TYPES.find(t => t.id === f.typeId) || ALL_FROG_TYPES[0];
             const active = (type.bonusWeather === state.weather || type.bonusWeather === 'idle');
-            return acc + (active ? type.bonusMult - 1 : 0) + getFrogBondLevel(f) * .05;
+            const rarityBonus = (type.bonusMult - 1) * getFrogRarityInfo(f).boost * .15;
+            return acc + (active ? type.bonusMult - 1 + rarityBonus : 0) + getFrogBondLevel(f) * .05;
         }, 1);
 
         const greenhouseMultiplier = state.greenhouseActive ? 1.5 : 1.0;
@@ -2813,6 +3118,8 @@
         updateCafeShopBalance();
         updateCafeCounterActivities();
         updateWardrobePurchaseButtons();
+        updateMoonwellHUD();
+        updateMoonwellUpgradeButtons();
     }
 
     function gainRibbits(amt) {
@@ -2936,6 +3243,10 @@
             cafeTipReadyAt: state.cafeTipReadyAt,
             cafeUpgrades: state.cafeUpgrades,
             cafeFeaturedFrogId: state.cafeFeaturedFrogId,
+            starShards: state.starShards,
+            starfallUntil: state.starfallUntil,
+            starfallNextAt: state.starfallNextAt,
+            starfallMotesRemaining: state.starfallMotesRemaining,
             gardenGlowReadyAt: state.gardenGlowReadyAt,
             gardenGlowCollected: state.gardenGlowCollected
         };
@@ -3005,6 +3316,16 @@
             state.cafeTipReadyAt = decoded.cafeTipReadyAt || 0;
             state.cafeUpgrades = Math.max(0, Math.min(10, Math.floor(Number(decoded.cafeUpgrades) || 0)));
             state.cafeFeaturedFrogId = decoded.cafeFeaturedFrogId ?? null;
+            state.starShards = Math.max(0, Math.floor(Number(decoded.starShards) || 0));
+            state.starfallUntil = Math.max(0, Number(decoded.starfallUntil) || 0);
+            state.starfallNextAt = Math.max(0, Number(decoded.starfallNextAt) || 0);
+            state.starfallMotesRemaining = Math.max(0, Math.min(STARFALL_MOTE_COUNT,
+                Math.floor(Number(decoded.starfallMotesRemaining) || 0)));
+            state.myFrogs.forEach(frog => {
+                frog.rarityBoost = Math.max(0, Math.floor(Number(frog.rarityBoost) || 0));
+                frog.bondLevel = Math.max(0, Math.floor(Number(frog.bondLevel) || 0));
+                frog.bondXp = Math.max(0, Math.floor(Number(frog.bondXp) || 0));
+            });
             state.gardenGlowReadyAt = decoded.gardenGlowReadyAt || 0;
             state.gardenGlowCollected = Math.max(0, Math.min(5, decoded.gardenGlowCollected || 0));
 
@@ -3050,6 +3371,7 @@
             refreshPondFrogs();
             refreshPondDecors();
             updateUI();
+            if (!state.starfallNextAt && !state.starfallUntil) state.starfallNextAt = Date.now() + 30_000;
             showToast("✅ Progress loaded successfully!");
         } catch (e) {
             alert("Invalid save data! Please verify your save string.");
@@ -3126,7 +3448,8 @@
         Object.values(speciesCounts).forEach(count => { if (count >= 2) synergyBonus += (count - 1) * 0.15; });
 
         const ghBonus = state.greenhouseActive ? 1.5 : 1.0;
-        const power = 5 * Math.pow(1.5, state.clickLv - 1) * state.mult * ghBonus * synergyBonus;
+        const rarityBonus = placedFrogs.reduce((bonus, frog) => bonus + getFrogRarityInfo(frog).boost * .15, 0);
+        const power = 5 * Math.pow(1.5, state.clickLv - 1) * state.mult * ghBonus * synergyBonus * (1 + rarityBonus);
         const earned = gainRibbits(power);
         if (e && e.clientX) {
             spawnText(e.clientX, e.clientY, `+${Math.floor(earned)}`);
@@ -4485,6 +4808,7 @@
             }
             state.myFrogs.forEach(frog => {
                 const type = ALL_FROG_TYPES.find(t => t.id === frog.typeId) || ALL_FROG_TYPES[0];
+                const rarity = getFrogRarityInfo(frog);
                 const div = document.createElement('div');
                 div.className = 'bg-white/10 rounded-2xl p-4 mb-2 flex items-center gap-4';
                 div.innerHTML = `
@@ -4492,10 +4816,11 @@
                     <div class="flex-1">
                         <div class="font-bold text-xl flex items-center gap-2">
                             ${frog.name}
-                            ${getRarityBadge(type.rarity)}
+                            ${getRarityBadge(rarity.rarity)}
                             ${type.isDLC ? '<span class="text-[10px] bg-yellow-400 text-black font-extrabold px-2 py-0.5 rounded-full">DLC</span>' : ''}
                         </div>
-                        <div class="text-xs text-yellow-200 uppercase">Type: ${type.typeCat} • ${frog.isZelda ? 'Legendary' : type.species} • Bonus: ${type.bonusWeather} (+${((type.bonusMult - 1)*100).toFixed(0)}%)</div>
+                        <div class="text-xs text-yellow-200 uppercase">Type: ${type.typeCat} • ${frog.isZelda ? 'Legendary' : type.species} • Bonus: ${type.bonusWeather} (+${((type.bonusMult - 1) * (1 + rarity.boost * .15) * 100).toFixed(0)}%)</div>
+                        ${rarity.boost ? `<div class="text-xs text-purple-200">🌙 Ascended ${rarity.boost} time${rarity.boost === 1 ? '' : 's'} · +${rarity.boost * 15}% pond income</div>` : ''}
                         <div class="text-xs text-amber-100">💛 Bond ${getFrogBondLevel(frog)}${getFrogBondLevel(frog) < FROG_BOND_MAX_LEVEL ? ` · ${getFrogBondXp(frog)}/${getFrogBondRequirement(getFrogBondLevel(frog))} play points` : ' · Best friends'} · +${(getFrogBondLevel(frog) * 5).toFixed(0)}% garden income</div>
                     </div>
                     <div class="flex gap-2">
@@ -4610,6 +4935,7 @@
 
     setInterval(() => {
         if (!state.gameStarted) return;
+        updateStarfallEvent();
         if (state.parkMode) updateGardenGlowCounter();
         if ((state.cafeTreatUntil > Date.now()) !== state.cafeTreatActive) updateUI();
         updatePondEvent();
@@ -4636,7 +4962,8 @@
 
         const ghBonus = state.greenhouseActive ? 1.5 : 1.0;
         const bondBonus = placedFrogs.reduce((bonus, frog) => bonus + getFrogBondLevel(frog) * .05, 0);
-        if (passive > 0) gainRibbits((passive * state.mult * state.cafeMult * ghBonus * synergyBonus * (1 + bondBonus)) / 3);
+        const rarityBonus = placedFrogs.reduce((bonus, frog) => bonus + getFrogRarityInfo(frog).boost * .15, 0);
+        if (passive > 0) gainRibbits((passive * state.mult * state.cafeMult * ghBonus * synergyBonus * (1 + bondBonus) * (1 + rarityBonus)) / 3);
 
         for (let i = 0; i < state.pads; i++) {
             const p = document.getElementById(`pad-${i}`);
@@ -4693,6 +5020,16 @@
                 state.cafeTipReadyAt = decoded.cafeTipReadyAt || 0;
                 state.cafeUpgrades = Math.max(0, Math.min(10, Math.floor(Number(decoded.cafeUpgrades) || 0)));
                 state.cafeFeaturedFrogId = decoded.cafeFeaturedFrogId ?? null;
+                state.starShards = Math.max(0, Math.floor(Number(decoded.starShards) || 0));
+                state.starfallUntil = Math.max(0, Number(decoded.starfallUntil) || 0);
+                state.starfallNextAt = Math.max(0, Number(decoded.starfallNextAt) || 0);
+                state.starfallMotesRemaining = Math.max(0, Math.min(STARFALL_MOTE_COUNT,
+                    Math.floor(Number(decoded.starfallMotesRemaining) || 0)));
+                state.myFrogs.forEach(frog => {
+                    frog.rarityBoost = Math.max(0, Math.floor(Number(frog.rarityBoost) || 0));
+                    frog.bondLevel = Math.max(0, Math.floor(Number(frog.bondLevel) || 0));
+                    frog.bondXp = Math.max(0, Math.floor(Number(frog.bondXp) || 0));
+                });
                 state.gardenGlowReadyAt = decoded.gardenGlowReadyAt || 0;
                 state.gardenGlowCollected = Math.max(0, Math.min(5, decoded.gardenGlowCollected || 0));
 
@@ -4732,6 +5069,7 @@
                 if (state.greenhouseActive) {
                     setupBotanicalEffects();
                 }
+                if (!state.starfallNextAt && !state.starfallUntil) state.starfallNextAt = Date.now() + 30_000;
                 refreshPondFrogs();
                 refreshPondDecors();
             } catch (e) {
