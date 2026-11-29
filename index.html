@@ -1108,6 +1108,7 @@
                             <div id="evo-bar" class="h-full bg-gradient-to-r from-yellow-200 to-yellow-500 transition-all duration-700" style="width: 0%"></div>
                         </div>
                         <div class="text-xs mt-1 font-bold" id="evo-goal">Goal: 100</div>
+                        <div class="text-[10px] mt-1 text-lime-100 font-bold" id="evo-bonuses">Pond blessing · x1.0 income · 0% shop discount · +0% rare spawns</div>
                     </div>
                 </div>
             </div>
@@ -1137,7 +1138,7 @@
                     </button>
                     <button id="btn-totem" class="pill-btn" onclick="buyTotem()">
                         <span>Ancient Totem</span>
-                        <span class="text-xs mt-1" id="cost-totem">5,000</span>
+                        <span class="text-xs mt-1" id="cost-totem">1,250</span>
                     </button>
                     <button id="btn-dlc-store" class="pill-btn dlc-btn" onclick="openDLCModal()">
                         <span>🪴 DLC Store</span>
@@ -1778,9 +1779,9 @@
         gardenGlowReadyAt: 0,
         gardenGlowCollected: 0,
         expeditions: [
-            { id: 'exp_misty_woods', title: 'Misty Woods Run', desc: 'Thread through whispering roots, sleepy owls, and a hidden moonlit cache.', affinity: 'idle', stages: 4, rewardRibbits: 1200, rewardMultBonus: 0.1, rewardStarShards: 1, activeFrogId: null, startTime: 0 },
-            { id: 'exp_crystal_springs', title: 'Crystal Springs Dive', desc: 'Dive the current, outsmart a curious otter, and reach a sunken shrine.', affinity: 'rain', stages: 4, rewardRibbits: 8500, rewardMultBonus: 0.3, rewardStarShards: 2, activeFrogId: null, startTime: 0 },
-            { id: 'exp_celestial_glade', title: 'Celestial Glade Rally', desc: 'Hop between drifting islands and race the falling stars to a cosmic cache.', affinity: 'snow', stages: 4, rewardRibbits: 45000, rewardMultBonus: 0.8, rewardStarShards: 4, activeFrogId: null, startTime: 0 }
+            { id: 'exp_misty_woods', title: 'Misty Woods Run', desc: 'Seven choices through whispering roots, sleepy owls, and the moonlit cache.', affinity: 'idle', requiredEvolution: 0, stages: 7, rewardRibbits: 3_000, rewardMultBonus: 0.2, rewardStarShards: 2, activeFrogId: null, startTime: 0 },
+            { id: 'exp_crystal_springs', title: 'Crystal Springs Dive', desc: 'Eight tricky dives to outsmart the current and unlock the sunken shrine.', affinity: 'rain', requiredEvolution: 5, stages: 8, rewardRibbits: 35_000, rewardMultBonus: 0.5, rewardStarShards: 4, activeFrogId: null, startTime: 0 },
+            { id: 'exp_celestial_glade', title: 'Celestial Glade Rally', desc: 'Nine dangerous hops between drifting islands to seize a cosmic cache.', affinity: 'snow', requiredEvolution: 10, stages: 9, rewardRibbits: 200_000, rewardMultBonus: 1.2, rewardStarShards: 8, activeFrogId: null, startTime: 0 }
         ]
     };
 
@@ -1793,10 +1794,17 @@
     const STARFALL_DURATION_MS = 35_000;
     const STARFALL_INTERVAL_MS = 180_000;
     const EXPEDITION_APPROACHES = [
-        { id: 'scout', title: 'Scout the safe route', payout: 0.75, baseChance: 0.88, shardChance: 0.18, style: 'is-safe', hint: 'Safest · smaller haul' },
-        { id: 'specialty', title: 'Use your frog’s specialty', payout: 1.15, baseChance: 0.70, shardChance: 0.42, style: 'is-skill', hint: 'Affinity can turn the odds' },
-        { id: 'bold', title: 'Make a bold leap', payout: 1.8, baseChance: 0.53, shardChance: 0.72, style: 'is-risky', hint: 'Risky · biggest haul' }
+        { id: 'careful', title: 'Take the careful path', payout: 0.85, baseChance: 0.82, shardChance: 0.18, style: 'is-safe', hint: 'Safer · smaller haul' },
+        { id: 'puzzle', title: 'Study the clues', payout: 1.2, baseChance: 0.66, shardChance: 0.34, style: 'is-skill', hint: 'Balanced · clever play' },
+        { id: 'specialty', title: 'Use your frog’s specialty', payout: 1.4, baseChance: 0.58, shardChance: 0.48, style: 'is-skill', hint: 'Affinity can turn the odds' },
+        { id: 'bold', title: 'Risk it all for the cache', payout: 2.15, baseChance: 0.42, shardChance: 0.72, style: 'is-risky', hint: 'Hard · biggest haul' },
+        { id: 'rest', title: 'Pause and regroup', payout: 0.55, baseChance: 0.9, shardChance: 0.08, moraleGain: 1, style: 'is-safe', hint: 'Recover a heart · little loot' }
     ];
+    const EXPEDITION_BALANCE = {
+        exp_misty_woods: { desc: 'Seven choices through whispering roots, sleepy owls, and the moonlit cache.', requiredEvolution: 0, stages: 7, rewardRibbits: 3_000, rewardMultBonus: 0.2, rewardStarShards: 2 },
+        exp_crystal_springs: { desc: 'Eight tricky dives to outsmart the current and unlock the sunken shrine.', requiredEvolution: 5, stages: 8, rewardRibbits: 35_000, rewardMultBonus: 0.5, rewardStarShards: 4 },
+        exp_celestial_glade: { desc: 'Nine dangerous hops between drifting islands to seize a cosmic cache.', requiredEvolution: 10, stages: 9, rewardRibbits: 200_000, rewardMultBonus: 1.2, rewardStarShards: 8 }
+    };
     const CAFE_TIP_COOLDOWN_MS = 60_000;
     const CAFE_TAKEAWAY_COST = 8_000;
     const CAFE_TAKEAWAY_DURATION_MS = 5 * 60_000;
@@ -2077,20 +2085,41 @@
         if (shopModal) shopModal.style.display = 'flex';
     }
 
-    function getProgressionScaledCost(baseCost) {
-        return Math.ceil(baseCost * Math.max(1, state.evoGoal / 10_000));
+    function getBaseRibbitCost(baseCost) {
+        const cost = Math.max(0, Number(baseCost) || 0);
+        return Math.ceil(cost * (1 - getEvolutionPriceDiscount()));
+    }
+
+    function getEvolutionIncomeMultiplier() {
+        return 1 + Math.max(0, Number(state.evolution) || 0) * 0.1;
+    }
+
+    function getEvolutionPriceDiscount() {
+        return Math.min(0.3, Math.max(0, Number(state.evolution) || 0) * 0.02);
+    }
+
+    function getLilyPadCost() {
+        return getBaseRibbitCost(150 * Math.pow(1.9, Math.max(0, state.pads - 1)));
+    }
+
+    function getClickUpgradeCost() {
+        return getBaseRibbitCost(250 * Math.pow(1.5, Math.max(0, state.clickLv - 1)));
+    }
+
+    function getTotemCost() {
+        return getBaseRibbitCost(1_250 * Math.pow(2.1, Math.max(0, state.totems)));
     }
 
     function getCafeFrogCost(type) {
-        return getProgressionScaledCost(type.cafeCost);
+        return getBaseRibbitCost(type.cafeCost);
     }
 
     function getCafeTreatCost() {
-        return getProgressionScaledCost(5_000);
+        return getBaseRibbitCost(1_000);
     }
 
     function getCafeUpgradeCost() {
-        return Math.ceil(getProgressionScaledCost(25_000) * Math.pow(1.8, state.cafeUpgrades));
+        return getBaseRibbitCost(10_000 * Math.pow(1.55, state.cafeUpgrades));
     }
 
     function getFrogRarityInfo(frog) {
@@ -2112,7 +2141,7 @@
         const ribbitCosts = [5_000, 25_000, 100_000];
         return {
             shards: shardCosts[rank] || 0,
-            ribbits: getProgressionScaledCost(ribbitCosts[rank] || 0)
+            ribbits: getBaseRibbitCost(ribbitCosts[rank] || 0)
         };
     }
 
@@ -2333,7 +2362,7 @@
             frog.bondXp -= getFrogBondRequirement(frog.bondLevel);
             frog.bondLevel++;
             leveledUp = true;
-            reward += Math.max(100, Math.floor(state.evoGoal * .01 * frog.bondLevel));
+            reward += Math.floor(100 * getEvolutionIncomeMultiplier() * frog.bondLevel);
         }
         if (reward > 0) gainRibbits(reward);
         updateParkFrogBond(frog);
@@ -2450,7 +2479,7 @@
         const board = document.getElementById('cafe-renovation-board');
         const tier = state.cafeUpgrades;
         const maxTier = 10;
-        if (status) status.textContent = tier >= maxTier ? `All ${maxTier} upgrades complete!` : `Tier ${tier}/${maxTier} · +${(tier * 0.2).toFixed(1)}× cafe income`;
+        if (status) status.textContent = tier >= maxTier ? `All ${maxTier} upgrades complete · x${(2 + tier * 0.2).toFixed(1)} income!` : `Tier ${tier}/${maxTier} · x${(2 + tier * 0.2).toFixed(1)} cafe income`;
         if (costLabel) costLabel.textContent = tier >= maxTier ? 'Fully renovated!' : `${getCafeUpgradeCost().toLocaleString()} Ribbits`;
         if (board) board.disabled = !state.cafeMode || tier >= maxTier || state.ribbits < getCafeUpgradeCost();
         document.getElementById('cafe-building')?.setAttribute('data-cafe-tier', String(tier));
@@ -2528,7 +2557,7 @@
         const takeawayButton = document.getElementById('cafe-takeaway-button');
         const treatSeconds = Math.ceil(Math.max(0, state.cafeTreatUntil - now) / 1000);
         if (takeawayButton) {
-            const unavailable = !state.cafeMode || treatSeconds > 0 || state.ribbits < getProgressionScaledCost(CAFE_TAKEAWAY_COST);
+            const unavailable = !state.cafeMode || treatSeconds > 0 || state.ribbits < getBaseRibbitCost(CAFE_TAKEAWAY_COST);
             takeawayButton.setAttribute('aria-disabled', String(unavailable));
             takeawayButton.classList.toggle('is-unavailable', unavailable);
         }
@@ -2537,7 +2566,7 @@
             const tipLabel = tipSeconds > 0 ? `Tips in ${tipSeconds}s` : 'Tips ready';
             const drinkLabel = treatSeconds > 0
                 ? `Boost ${Math.floor(treatSeconds / 60)}:${String(treatSeconds % 60).padStart(2, '0')}`
-                : `${getProgressionScaledCost(CAFE_TAKEAWAY_COST).toLocaleString()} Ribbits · 2× for 5 min`;
+                : `${getBaseRibbitCost(CAFE_TAKEAWAY_COST).toLocaleString()} Ribbits · 2× for 5 min`;
             status.innerText = `${tipLabel} · Drink: ${drinkLabel}`;
         }
         updateCafeRenovationBoard();
@@ -2548,7 +2577,7 @@
         OUTFITS.forEach(outfit => {
             const button = document.getElementById(`outfit-buy-${outfit.id}`);
             if (!button) return;
-            const cost = getProgressionScaledCost(outfit.cost);
+            const cost = getBaseRibbitCost(outfit.cost);
             button.disabled = state.ribbits < cost;
             const price = `${cost.toLocaleString()} 🐸`;
             if (button.textContent !== price) button.textContent = price;
@@ -2562,13 +2591,13 @@
             return type && type.isCafeExclusive;
         }).length;
         state.cafeTipReadyAt = Date.now() + CAFE_TIP_COOLDOWN_MS;
-        const reward = gainRibbits((250 + cafeFriends * 150) * state.cafeMult);
+        const reward = gainRibbits((250 + cafeFriends * 150) * state.cafeMult * getEvolutionIncomeMultiplier());
         showToast(`🫙 The cafe regulars left you ${Math.floor(reward).toLocaleString()} Ribbits!`);
         return true;
     }
 
     function orderCafeTakeaway() {
-        const cost = getProgressionScaledCost(CAFE_TAKEAWAY_COST);
+        const cost = getBaseRibbitCost(CAFE_TAKEAWAY_COST);
         if (!state.cafeMode || state.cafeTreatUntil > Date.now() || state.ribbits < cost) return false;
         state.ribbits -= cost;
         state.cafeTreatUntil = Date.now() + CAFE_TAKEAWAY_DURATION_MS;
@@ -2615,7 +2644,9 @@
             title.textContent = ex.title;
             const rewards = document.createElement('div');
             rewards.className = 'text-xs font-bold text-yellow-300';
-            rewards.textContent = `Base haul ${ex.rewardRibbits.toLocaleString()} Ribbits · Perfect: +${ex.rewardMultBonus}×, +${getExpeditionShardReward(ex)}✦`;
+            const unlockLevel = Math.max(0, Number(ex.requiredEvolution) || 0);
+            const unlockLabel = state.evolution < unlockLevel ? ` · Unlocks at Evolution ${unlockLevel}` : '';
+            rewards.textContent = `Base haul ${ex.rewardRibbits.toLocaleString()} Ribbits · Perfect: +${ex.rewardMultBonus}×, +${getExpeditionShardReward(ex)}✦${unlockLabel}`;
             header.append(title, rewards);
             const description = document.createElement('div');
             description.className = 'text-xs text-emerald-100';
@@ -2633,6 +2664,14 @@
     }
 
     function renderExpeditionLaunch(item, expedition) {
+        const requiredEvolution = Math.max(0, Number(expedition.requiredEvolution) || 0);
+        if (state.evolution < requiredEvolution) {
+            const hint = document.createElement('div');
+            hint.className = 'text-xs text-yellow-300 font-bold';
+            hint.textContent = `Reach Pond Evolution ${requiredEvolution} to unlock this tougher, higher-reward route.`;
+            item.appendChild(hint);
+            return;
+        }
         const idleFrogs = state.myFrogs.filter(frog =>
             frog.padIndex !== -1 && !state.expeditions.some(active => active.activeFrogId === frog.id)
         );
@@ -2685,12 +2724,12 @@
             return;
         }
 
-        const totalStages = Math.max(2, Math.min(5, Math.floor(Number(run.totalStages) || 4)));
+        const totalStages = Math.max(2, Math.min(9, Math.floor(Number(run.totalStages) || 4)));
         const stage = Math.max(0, Math.min(totalStages, Number(run.stage) || 0));
         const finished = isExpeditionRunFinished(expedition);
         const status = document.createElement('div');
         status.className = 'flex flex-wrap justify-between items-center gap-2 text-xs text-emerald-100';
-        status.textContent = `${frog.name || type.species} · ${type.species} · ${run.morale}/${run.maxMorale} hearts · ${Math.floor(run.lootRibbits).toLocaleString()} Ribbits found · ${run.starShards}✦`;
+        status.textContent = `${frog.name || type.species} · Stage ${Math.min(stage + 1, totalStages)}/${totalStages} · ${run.morale}/${run.maxMorale} hearts · ${Math.floor(run.lootRibbits).toLocaleString()} Ribbits found · ${run.starShards}✦`;
 
         const route = document.createElement('div');
         route.className = 'expedition-route-track';
@@ -2741,7 +2780,10 @@
         encounter.append(encounterTitle, encounterText);
         const choices = document.createElement('div');
         choices.className = 'grid grid-cols-1 sm:grid-cols-3 gap-2 mt-3';
-        EXPEDITION_APPROACHES.forEach(approach => {
+        const availableApproaches = run.encounter?.options
+            ?.map(id => EXPEDITION_APPROACHES.find(approach => approach.id === id))
+            .filter(Boolean) || EXPEDITION_APPROACHES;
+        availableApproaches.forEach(approach => {
             const button = document.createElement('button');
             button.type = 'button';
             button.className = `expedition-choice ${approach.style}`;
@@ -2785,46 +2827,59 @@
         if (approach.id === 'specialty' && type &&
             (type.bonusWeather === expedition.affinity || type.bonusWeather === 'idle')) chance += .14;
         if (type?.bonusWeather === expedition.affinity) chance += .04;
-        chance -= Math.max(0, run.maxMorale - run.morale) * .055;
-        chance -= Math.max(0, run.stage) * .02;
-        return Math.max(.22, Math.min(.96, chance));
+        chance -= Math.max(0, run.maxMorale - run.morale) * .06;
+        chance -= Math.max(0, run.stage) * .03;
+        chance -= Math.max(0, Number(run.encounter?.difficulty) || 0) * .025;
+        return Math.max(.14, Math.min(.94, chance));
     }
 
     function createExpeditionRun(expedition) {
         const scenes = {
             exp_misty_woods: [
-                ['A bridge of roots', 'A root bridge sways over a silver fog ravine. Something small scampers below.'],
-                ['The owl’s shortcut', 'A sleepy owl offers a shortcut in exchange for a shiny leaf.'],
-                ['Mushroom drum circle', 'Tiny mushrooms are beating out a rhythm that makes the path split in two.'],
-                ['The moonlit cache', 'A sealed seed pod glows beneath a tangle of whispering vines.']
+                { title: 'The whispering bridge', text: 'The old root bridge is splitting over a foggy ravine. Do you test it, read its creaks, or leap?', options: ['careful', 'puzzle', 'bold'], difficulty: 0 },
+                { title: 'An owl’s bargain', text: 'A sleepy owl offers a shortcut for something shiny. Will you negotiate, offer a trinket, or sneak past?', options: ['puzzle', 'specialty', 'bold'], difficulty: 1 },
+                { title: 'The mushroom chorus', text: 'The mushroom drums hide a map in their rhythm. Follow the beat, improvise a tune, or race ahead?', options: ['careful', 'specialty', 'bold'], difficulty: 1 },
+                { title: 'The bramble gate', text: 'A thorn gate blocks the trail. Can you find its latch, squeeze through, or vault over?', options: ['careful', 'puzzle', 'specialty'], difficulty: 2 },
+                { title: 'The foxfire crossing', text: 'Blue foxfire floats above a stream and seems to mark safe stones. Which lights do you trust?', options: ['careful', 'rest', 'bold'], difficulty: 2 },
+                { title: 'The wandering stump', text: 'A grumpy stump demands a story before it moves. Charm it, solve its riddle, or push through?', options: ['puzzle', 'rest', 'bold'], difficulty: 3 },
+                { title: 'The moonlit cache', text: 'The seed vault is guarded by a moon moth. Calm it, decode its glow, or snatch the prize?', options: ['careful', 'puzzle', 'bold'], difficulty: 4 }
             ],
             exp_crystal_springs: [
-                ['The rushing chute', 'A fast current carries a trail of bright crystals toward a narrow cave.'],
-                ['Otter’s toll', 'A playful otter blocks the crossing and challenges your frog to a splash contest.'],
-                ['The glass garden', 'Crystal reeds chime underwater; one note opens a hidden passage.'],
-                ['The sunken shrine', 'A pearl door hums with the same rhythm as the current.']
+                { title: 'The rushing chute', text: 'A crystal-studded current is pulling hard toward a cave. Ride the edge, read the eddies, or dive straight in?', options: ['careful', 'puzzle', 'bold'], difficulty: 0 },
+                { title: 'Otter’s toll', text: 'A playful otter blocks the crossing. Win a splash contest, trade a shiny pebble, or challenge it to a race?', options: ['puzzle', 'specialty', 'bold'], difficulty: 1 },
+                { title: 'The glass garden', text: 'Crystal reeds ring different notes underwater. Which tune might open the passage?', options: ['careful', 'puzzle', 'specialty'], difficulty: 1 },
+                { title: 'The whirlpool twins', text: 'Two whirlpools spin in opposite directions. Follow bubbles, use the current, or plunge through the center?', options: ['careful', 'specialty', 'bold'], difficulty: 2 },
+                { title: 'The sleeping shellback', text: 'A giant shellback blocks the tunnel, snoring bubbles. Wake it gently, sneak around, or hop across its shell?', options: ['careful', 'rest', 'bold'], difficulty: 2 },
+                { title: 'The pearl maze', text: 'Pearls pulse in a pattern that shifts when touched. Memorize the sequence or trust your instincts?', options: ['puzzle', 'specialty', 'bold'], difficulty: 3 },
+                { title: 'The collapsing reef', text: 'The reef is crumbling and the exit is narrowing. Brace the stones, find a hidden seam, or dash for it?', options: ['careful', 'rest', 'bold'], difficulty: 4 },
+                { title: 'The sunken shrine', text: 'A pearl guardian asks for one final offering. Solve its tide riddle, use your affinity, or snatch the relic?', options: ['puzzle', 'specialty', 'bold'], difficulty: 5 }
             ],
             exp_celestial_glade: [
-                ['Drifting stepping-stones', 'Floating islands are drifting apart while star-sparks rain between them.'],
-                ['The comet kite', 'A runaway comet kite is tangled around a cloud-root above the trail.'],
-                ['The sleepy moon moth', 'A giant moon moth offers a ride, but only to frogs who can keep its dream.'],
-                ['The skyseed vault', 'The final vault is perched on a moving island that is already taking off.']
+                { title: 'The drifting stones', text: 'Floating islands are pulling apart over a starry drop. Wait for alignment, chart the drift, or jump now?', options: ['careful', 'puzzle', 'bold'], difficulty: 0 },
+                { title: 'The comet kite', text: 'A runaway comet kite is tangled above the trail. Untie it, follow its tail, or grab the burning string?', options: ['careful', 'specialty', 'bold'], difficulty: 1 },
+                { title: 'The moon moth’s dream', text: 'A huge moth offers a ride but guards its dream. Hum softly, interpret its wing patterns, or climb aboard?', options: ['careful', 'rest', 'specialty'], difficulty: 1 },
+                { title: 'The upside-down forest', text: 'Trees grow from a floating island’s underside. Follow the roots, map the gravity, or flip across?', options: ['puzzle', 'specialty', 'bold'], difficulty: 2 },
+                { title: 'The starfall race', text: 'Star sparks are falling and one holds a rare shard. Predict its path, use your specialty, or dive for it?', options: ['careful', 'puzzle', 'bold'], difficulty: 3 },
+                { title: 'The cloud giant’s riddle', text: 'A cloud giant asks what gets brighter when shared. Answer cleverly, charm it, or sneak beneath its feet?', options: ['puzzle', 'specialty', 'bold'], difficulty: 3 },
+                { title: 'The vanishing bridge', text: 'A bridge disappears plank by plank behind you. Mark a safe path, regroup, or leap for the far side?', options: ['careful', 'rest', 'bold'], difficulty: 4 },
+                { title: 'The storm crown', text: 'A crown of lightning circles the vault. Calm the storm, read its rhythm, or dash between the strikes?', options: ['careful', 'puzzle', 'specialty'], difficulty: 5 },
+                { title: 'The skyseed vault', text: 'The final island is already taking off. Anchor it, unlock the vault, or make one last impossible leap?', options: ['careful', 'puzzle', 'bold'], difficulty: 6 }
             ]
         };
         const story = scenes[expedition.id] || scenes.exp_misty_woods;
-        const totalStages = Math.max(2, Math.min(5, Math.floor(Number(expedition.stages) || 4)));
+        const totalStages = Math.max(2, Math.min(9, Math.floor(Number(expedition.stages) || story.length)));
         return {
             stage: 0,
             totalStages,
-            morale: 3,
-            maxMorale: 3,
+            morale: 4,
+            maxMorale: 4,
             lootRibbits: 0,
             starShards: 0,
             successfulStages: 0,
             finished: false,
             retreat: false,
             encounters: story,
-            encounter: { title: story[0][0], text: story[0][1] },
+            encounter: story[0],
             lastOutcome: ''
         };
     }
@@ -2834,13 +2889,15 @@
         const story = run.encounters || [];
         const encounter = story[Math.min(stage, story.length - 1)];
         return Array.isArray(encounter)
-            ? { title: encounter[0], text: encounter[1] }
+            ? { title: encounter[0], text: encounter[1], options: ['careful', 'puzzle', 'bold'] }
             : encounter || { title: 'The trail bends onward', text: 'Your frog spots a new path and listens for clues.' };
     }
 
     function migrateExpeditionRuns() {
         state.expeditions.forEach(expedition => {
-            expedition.stages = Math.max(2, Math.min(5, Math.floor(Number(expedition.stages) || 4)));
+            const balance = EXPEDITION_BALANCE[expedition.id];
+            if (balance) Object.assign(expedition, balance);
+            expedition.stages = Math.max(2, Math.min(9, Math.floor(Number(expedition.stages) || 4)));
             if (expedition.activeFrogId === null || expedition.activeFrogId === undefined || expedition.run) return;
             const previousDuration = Number(expedition.durationSec) || 0;
             const previousRunFinished = previousDuration > 0 &&
@@ -2885,7 +2942,8 @@
         const ex = state.expeditions.find(e => e.id === expId);
         const frog = state.myFrogs.find(friend => friend.id === frogId);
         const alreadyOut = state.expeditions.some(expedition => expedition.activeFrogId === frogId);
-        if (!ex || !frog || frog.padIndex === -1 || alreadyOut || ex.activeFrogId !== null) return;
+        const requiredEvolution = Math.max(0, Number(ex?.requiredEvolution) || 0);
+        if (!ex || state.evolution < requiredEvolution || !frog || frog.padIndex === -1 || alreadyOut || ex.activeFrogId !== null) return;
         ex.activeFrogId = frogId;
         ex.startTime = 0;
         ex.run = createExpeditionRun(ex);
@@ -2899,17 +2957,22 @@
         const frog = expedition && state.myFrogs.find(friend => friend.id === expedition.activeFrogId);
         if (!expedition?.run || !frog || !approach || isExpeditionRunFinished(expedition)) return;
         const run = expedition.run;
+        if (run.encounter?.options && !run.encounter.options.includes(approach.id)) return;
         const successChance = getExpeditionSuccessChance(expedition, frog, approach);
         const success = Math.random() < successChance;
         const stageNumber = run.stage + 1;
         if (success) {
             run.successfulStages++;
             const baseReward = Math.max(25, expedition.rewardRibbits / run.totalStages);
-            const haul = Math.floor(baseReward * approach.payout);
+            const stageBonus = 1 + run.stage * .08;
+            const finalStageBonus = stageNumber === run.totalStages ? 1.5 : 1;
+            const haul = Math.floor(baseReward * approach.payout * stageBonus * finalStageBonus);
             run.lootRibbits += haul;
+            run.morale = Math.min(run.maxMorale, run.morale + (approach.moraleGain || 0));
             const foundShards = Math.random() < approach.shardChance;
-            if (foundShards) run.starShards++;
-            run.lastOutcome = `${frog.name || 'Your frog'} cleared stage ${stageNumber} with ${approach.title.toLowerCase()} and found ${haul.toLocaleString()} Ribbits${foundShards ? ' plus a Star Shard' : ''}.`;
+            const shardCount = foundShards ? 1 + (run.stage >= 6 && Math.random() < .25 ? 1 : 0) : 0;
+            run.starShards += shardCount;
+            run.lastOutcome = `${frog.name || 'Your frog'} cleared stage ${stageNumber} with ${approach.title.toLowerCase()} and found ${haul.toLocaleString()} Ribbits${shardCount ? ` plus ${shardCount} Star Shard${shardCount > 1 ? 's' : ''}` : ''}${approach.moraleGain ? ` and recovered ${approach.moraleGain} heart` : ''}.`;
         } else {
             run.morale = Math.max(0, run.morale - 1);
             run.lastOutcome = `${frog.name || 'Your frog'} stumbled on stage ${stageNumber}. The trail cost one heart; the loot so far is still safe.`;
@@ -2959,11 +3022,11 @@
         const run = ex.run;
         const frog = state.myFrogs.find(friend => friend.id === ex.activeFrogId);
         const perfectRun = run.successfulStages === run.totalStages && !run.retreat;
+        const routeShardReward = Math.ceil(getExpeditionShardReward(ex) * run.successfulStages / run.totalStages);
         if (run.lootRibbits > 0) gainRibbits(run.lootRibbits);
-        state.starShards += run.starShards;
+        state.starShards += run.starShards + routeShardReward;
         if (perfectRun) {
             state.mult += ex.rewardMultBonus;
-            state.starShards += getExpeditionShardReward(ex);
         }
         if (frog && run.successfulStages > 0) earnFrogBond(frog, Math.min(3, run.successfulStages), 'expedition');
         ex.activeFrogId = null;
@@ -2973,8 +3036,8 @@
         updateUI();
         if (document.getElementById('moonwell-modal')?.style.display === 'flex') renderMoonwell();
         showToast(perfectRun
-            ? `🏆 Perfect expedition! +${Math.floor(run.lootRibbits).toLocaleString()} Ribbits, +${ex.rewardMultBonus}×, +${(run.starShards + getExpeditionShardReward(ex))} Star Shards!`
-            : `🎒 Loot brought home: +${Math.floor(run.lootRibbits).toLocaleString()} Ribbits and +${run.starShards} Star Shards.`);
+            ? `🏆 Perfect expedition! +${Math.floor(run.lootRibbits).toLocaleString()} Ribbits, +${ex.rewardMultBonus}×, +${(run.starShards + routeShardReward)} Star Shards!`
+            : `🎒 Loot brought home: +${Math.floor(run.lootRibbits).toLocaleString()} Ribbits and +${(run.starShards + routeShardReward)} Star Shards.`);
     }
 
     function openWardrobe(frogId) {
@@ -3012,7 +3075,7 @@
         OUTFITS.forEach(outfit => {
             const unlocked = state.unlockedOutfits.includes(outfit.id);
             const equipped = (frog.outfitId || 'none') === outfit.id;
-            const cost = getProgressionScaledCost(outfit.cost);
+            const cost = getBaseRibbitCost(outfit.cost);
 
             const div = document.createElement('div');
             div.className = "bg-white/10 rounded-2xl p-3 border border-white/20 flex items-center gap-3";
@@ -3046,7 +3109,7 @@
 
     function buyOutfit(outfitId) {
         const outfit = OUTFITS.find(o => o.id === outfitId);
-        const cost = outfit ? getProgressionScaledCost(outfit.cost) : 0;
+        const cost = outfit ? getBaseRibbitCost(outfit.cost) : 0;
         if (!outfit || state.ribbits < cost) return;
         state.ribbits -= cost;
         state.unlockedOutfits.push(outfitId);
@@ -3142,7 +3205,7 @@
     }
 
     function buyTotem() { 
-        const c = Math.floor(5000 * Math.pow(3, state.totems)); 
+        const c = getTotemCost();
         if (state.ribbits >= c) {
             state.ribbits -= c;
             state.totems++;
@@ -3447,7 +3510,7 @@
         const greenhouseMultiplier = state.greenhouseActive ? 1.5 : 1.0;
         const cafeTreatMultiplier = state.cafeTreatUntil > Date.now() ? 2 : 1;
         state.cafeTreatActive = cafeTreatMultiplier > 1;
-        const totalMult = state.mult * state.cafeMult * frogBonusMult * greenhouseMultiplier * synergyBonus * cafeTreatMultiplier;
+        const totalMult = state.mult * getEvolutionIncomeMultiplier() * state.cafeMult * frogBonusMult * greenhouseMultiplier * synergyBonus * cafeTreatMultiplier;
 
         const scoreEl = document.getElementById('score');
         if (scoreEl) scoreEl.innerText = Math.floor(state.ribbits).toLocaleString();
@@ -3461,12 +3524,17 @@
         if (evoGoalEl) evoGoalEl.innerText = `Goal: ${state.evoGoal.toLocaleString()}`;
         const evoBarEl = document.getElementById('evo-bar');
         if (evoBarEl) evoBarEl.style.width = Math.min(100, (state.totalInEvo / state.evoGoal) * 100) + '%';
+        const evoBonusesEl = document.getElementById('evo-bonuses');
+        if (evoBonusesEl) {
+            const rareSpawnBonus = Math.min(15, Math.max(0, state.evolution)) * 0.8;
+            evoBonusesEl.innerText = `Pond blessing · x${getEvolutionIncomeMultiplier().toFixed(1)} income · ${Math.round(getEvolutionPriceDiscount() * 100)}% purchase discount · +${rareSpawnBonus.toFixed(0)}% rare spawns`;
+        }
         const frogCountEl = document.getElementById('frog-count');
         if (frogCountEl) frogCountEl.innerText = `Owned: ${state.myFrogs.length}`;
 
-        const pCost = Math.floor(150 * Math.pow(2.2, state.pads - 1));
-        const cCost = Math.floor(250 * Math.pow(1.7, state.clickLv - 1));
-        const tCost = Math.floor(5000 * Math.pow(3, state.totems));
+        const pCost = getLilyPadCost();
+        const cCost = getClickUpgradeCost();
+        const tCost = getTotemCost();
 
         const costPadEl = document.getElementById('cost-pad');
         if (costPadEl) costPadEl.innerText = state.pads < 12 ? pCost.toLocaleString() : "MAX";
@@ -3497,17 +3565,27 @@
         updatePondEvent();
         const cafeTreatMultiplier = state.cafeTreatUntil > Date.now() ? 2 : 1;
         const earned = amt * (isPondEventActive() ? 2 : 1) * cafeTreatMultiplier;
+        const previousEvolution = state.evolution;
+        if (!Number.isFinite(state.evoGoal) || state.evoGoal < 1) state.evoGoal = 100;
         state.ribbits += earned;
         state.totalInEvo += earned;
-        if (state.totalInEvo >= state.evoGoal) evolve();
+        while (state.totalInEvo >= state.evoGoal) {
+            state.totalInEvo -= state.evoGoal;
+            evolve();
+        }
+        if (state.evolution > previousEvolution) {
+            const levelsGained = state.evolution - previousEvolution;
+            showToast(`🌿 Pond evolved ${levelsGained} level${levelsGained === 1 ? '' : 's'}! x${getEvolutionIncomeMultiplier().toFixed(1)} income and ${Math.round(getEvolutionPriceDiscount() * 100)}% off purchases.`);
+            const expeditionsModal = document.getElementById('expeditions-modal');
+            if (expeditionsModal?.style.display === 'flex') renderExpeditionsList();
+        }
         updateUI();
         return earned;
     }
 
     function evolve() {
         state.evolution++;
-        state.totalInEvo = 0;
-        state.evoGoal = Math.floor(state.evoGoal * 2.8);
+        state.evoGoal = Math.max(1, Math.floor(state.evoGoal * 2.8));
         state.mult += 0.3 + (state.evolution * 0.08);
         
         if (!state.greenhouseActive) {
@@ -3526,7 +3604,7 @@
     }
 
     function buyPad() {
-        const cost = Math.floor(150 * Math.pow(2.2, state.pads - 1));
+        const cost = getLilyPadCost();
         if (state.ribbits < cost || state.pads >= 12) return;
         state.ribbits -= cost;
         state.isPlacingPad = true;
@@ -3582,8 +3660,8 @@
         if (placingUi) placingUi.classList.add('hidden');
     }
 
-    function buyClick() { 
-        const c = Math.floor(250 * Math.pow(1.7, state.clickLv - 1)); 
+    function buyClick() {
+        const c = getClickUpgradeCost();
         if (state.ribbits >= c) {
             state.ribbits -= c;
             state.clickLv++;
@@ -3825,13 +3903,21 @@
 
         const ghBonus = state.greenhouseActive ? 1.5 : 1.0;
         const rarityBonus = placedFrogs.reduce((bonus, frog) => bonus + getFrogRarityInfo(frog).boost * .15, 0);
-        const power = 5 * Math.pow(1.5, state.clickLv - 1) * state.mult * ghBonus * synergyBonus * (1 + rarityBonus);
+        const power = 5 * Math.pow(1.5, state.clickLv - 1) * state.mult * getEvolutionIncomeMultiplier() * ghBonus * synergyBonus * (1 + rarityBonus);
         const earned = gainRibbits(power);
         registerPondTap();
         if (e && e.clientX) {
             spawnText(e.clientX, e.clientY, `+${Math.floor(earned)}`);
             spawnRipple(e.clientX, e.clientY);
         }
+    }
+
+    function getWildFrogRarityRoll(roll = Math.random() * 100) {
+        const rarityLuck = Math.min(15, Math.max(0, state.evolution));
+        if (roll > 99.0 - rarityLuck * .1) return 'Cosmic';
+        if (roll > 93.0 - rarityLuck * .5) return 'Legendary';
+        if (roll > 65.0 - rarityLuck * .8) return 'Rainforest';
+        return 'Pond';
     }
 
     function spawnWildFrog(padIdx) {
@@ -3845,12 +3931,7 @@
             return true;
         });
 
-        const rand = Math.random() * 100;
-        let targetRarity = "Pond";
-        if (rand > 99.0) targetRarity = "Cosmic";
-        else if (rand > 93.0) targetRarity = "Legendary";
-        else if (rand > 65.0) targetRarity = "Rainforest";
-        else targetRarity = "Pond";
+        const targetRarity = getWildFrogRarityRoll();
 
         let pool = availablePool.filter(f => f.rarity === targetRarity);
         if (pool.length === 0) pool = availablePool;
@@ -5351,7 +5432,7 @@
         const ghBonus = state.greenhouseActive ? 1.5 : 1.0;
         const bondBonus = placedFrogs.reduce((bonus, frog) => bonus + getFrogBondLevel(frog) * .05, 0);
         const rarityBonus = placedFrogs.reduce((bonus, frog) => bonus + getFrogRarityInfo(frog).boost * .15, 0);
-        if (passive > 0) gainRibbits((passive * state.mult * state.cafeMult * ghBonus * synergyBonus * (1 + bondBonus) * (1 + rarityBonus)) / 3);
+        if (passive > 0) gainRibbits((passive * state.mult * getEvolutionIncomeMultiplier() * state.cafeMult * ghBonus * synergyBonus * (1 + bondBonus) * (1 + rarityBonus)) / 3);
 
         for (let i = 0; i < state.pads; i++) {
             const p = document.getElementById(`pad-${i}`);
