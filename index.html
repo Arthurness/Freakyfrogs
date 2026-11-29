@@ -252,6 +252,17 @@
             background: #10b981; color: white; font-size: 0.75rem; padding: 2px 8px; border-radius: 9999px; text-transform: uppercase; letter-spacing: 1px;
         }
 
+        @media (max-width: 700px), (pointer: coarse) {
+            .ui-panel, .modal-overlay, .fullscreen-btn,
+            #ui-wrapper .backdrop-blur-md, #ui-wrapper .backdrop-blur-xl {
+                -webkit-backdrop-filter: none !important;
+                backdrop-filter: none !important;
+            }
+            .mist-spore, .spirit-orb, .spirit-koi, .placed-decor, .frog-sprite {
+                filter: none !important;
+            }
+        }
+
         .botanical-item {
             background: rgba(16, 185, 129, 0.15); border: 1px solid rgba(52, 211, 153, 0.3);
             border-radius: 16px; padding: 12px; display: flex; align-items: center; gap: 12px;
@@ -656,6 +667,7 @@
 
 <script>
     const MAX_FROGS_PER_PAD = 4;
+    const REDUCED_EFFECTS = window.matchMedia('(max-width: 700px), (pointer: coarse)').matches;
    
     const PHRASES = [
         "Totoro-lly awesome!", "Peaceful hopping", "The water is fine", "Zen ripples", 
@@ -980,13 +992,11 @@
         listEl.innerHTML = '';
 
         const now = Date.now();
-        let readyCount = 0;
 
         state.expeditions.forEach(ex => {
             const active = ex.activeFrogId !== null;
             let elapsed = active ? Math.floor((now - ex.startTime) / 1000) : 0;
             const finished = active && elapsed >= ex.durationSec;
-            if (finished) readyCount++;
             const pct = active ? Math.min(100, (elapsed / ex.durationSec) * 100) : 0;
 
             const frog = active ? state.myFrogs.find(f => f.id === ex.activeFrogId) : null;
@@ -1049,6 +1059,14 @@
             listEl.appendChild(item);
         });
 
+        updateExpeditionBadge();
+    }
+
+    function updateExpeditionBadge() {
+        const now = Date.now();
+        const readyCount = state.expeditions.filter(ex =>
+            ex.activeFrogId !== null && now - ex.startTime >= ex.durationSec * 1000
+        ).length;
         const badge = document.getElementById('expedition-badge');
         if (badge) {
             if (readyCount > 0) {
@@ -1441,7 +1459,7 @@
         if (!bLayer) return;
         bLayer.innerHTML = '';
 
-        for (let i = 0; i < 20; i++) {
+        for (let i = 0; i < (REDUCED_EFFECTS ? 8 : 20); i++) {
             const spore = document.createElement('div');
             spore.className = 'mist-spore';
             const size = 6 + Math.random() * 12;
@@ -1453,7 +1471,7 @@
             bLayer.appendChild(spore);
         }
 
-        for (let i = 0; i < 8; i++) {
+        for (let i = 0; i < (REDUCED_EFFECTS ? 3 : 8); i++) {
             const leaf = document.createElement('div');
             leaf.className = 'falling-leaf';
             leaf.style.left = Math.random() * 100 + 'vw';
@@ -1531,7 +1549,7 @@
         if (btnTotem) btnTotem.disabled = state.ribbits < tCost;
 
         updateDLCModalUI();
-        renderExpeditionsList();
+        updateExpeditionBadge();
     }
 
     function gainRibbits(amt) {
@@ -2030,7 +2048,7 @@
         
         const koiColours = ['#f97316', '#fbbf24', '#f43f5e', '#ffffff'];
         
-        for (let i = 0; i < 5; i++) {
+        for (let i = 0; i < (REDUCED_EFFECTS ? 3 : 5); i++) {
             const koi = document.createElement('div');
             koi.className = 'spirit-koi';
             
@@ -2066,14 +2084,14 @@
         const icon = document.getElementById('weather-icon');
         if (state.weather === 'rain') {
             if (icon) icon.innerText = '🌧️';
-            for(let i=0; i<40; i++) {
+            for(let i=0; i<(REDUCED_EFFECTS ? 16 : 40); i++) {
                 const d = document.createElement('div'); d.className = 'rain-drop';
                 d.style.left = Math.random() * 100 + 'vw'; d.style.animationDelay = Math.random() + 's';
                 fx.appendChild(d);
             }
         } else if (state.weather === 'snow') {
             if (icon) icon.innerText = '❄️';
-            for(let i=0; i<30; i++) {
+            for(let i=0; i<(REDUCED_EFFECTS ? 12 : 30); i++) {
                 const f = document.createElement('div'); f.className = 'snow-flake';
                 const s = 4 + Math.random()*6; f.style.width = s+'px'; f.style.height = s+'px';
                 f.style.left = Math.random()*100+'vw'; f.style.animationDelay = Math.random()*3+'s';
@@ -2085,7 +2103,7 @@
     function spawnSpiritBurst() {
         const spiritLayer = document.getElementById('spirit-layer');
         if (!spiritLayer) return;
-        for(let i=0; i<15; i++) {
+        for(let i=0; i<(REDUCED_EFFECTS ? 6 : 15); i++) {
             const orb = document.createElement('div');
             orb.className = 'spirit-orb';
             orb.style.left = (20 + Math.random() * 60) + 'vw';
@@ -2303,7 +2321,7 @@
         Object.values(speciesCounts).forEach(count => { if (count >= 2) synergyBonus += (count - 1) * 0.15; });
 
         const ghBonus = state.greenhouseActive ? 1.5 : 1.0;
-        if (passive > 0) gainRibbits((passive * state.mult * state.zenMult * ghBonus * synergyBonus) / 20);
+        if (passive > 0) gainRibbits((passive * state.mult * state.zenMult * ghBonus * synergyBonus) / 3);
 
         for (let i = 0; i < state.pads; i++) {
             const p = document.getElementById(`pad-${i}`);
@@ -2313,7 +2331,10 @@
                 setTimeout(() => spawnWildFrog(i), spawnDelay);
             }
         }
-    }, 150);
+        updateExpeditionBadge();
+        const expeditionsModal = document.getElementById('expeditions-modal');
+        if (expeditionsModal && expeditionsModal.style.display === 'flex') renderExpeditionsList();
+    }, 1000);
 
     window.onload = () => {
         pickRandomSubtitle();
