@@ -252,6 +252,11 @@
             background: #10b981; color: white; font-size: 0.75rem; padding: 2px 8px; border-radius: 9999px; text-transform: uppercase; letter-spacing: 1px;
         }
 
+        .pond-event-badge {
+            background: #fde047; color: #713f12; font-size: 0.75rem; font-weight: 700;
+            padding: 3px 9px; border-radius: 9999px; letter-spacing: 0.02em;
+        }
+
         @media (max-width: 700px), (pointer: coarse) {
             .ui-panel, .modal-overlay, .fullscreen-btn,
             #ui-wrapper .backdrop-blur-md, #ui-wrapper .backdrop-blur-xl {
@@ -333,10 +338,11 @@
                     <span class="text-7xl font-bold drop-shadow-lg" id="score">0</span>
                     <span class="text-2xl text-yellow-300 font-bold" id="multiplier">x1.0</span>
                 </div>
-                <div class="text-xl opacity-90 uppercase tracking-widest flex items-center gap-2">
+                <div class="text-xl opacity-90 uppercase tracking-widest flex flex-wrap items-center gap-2">
                     <span id="evo-name">Morning Marsh</span>
                     <span id="weather-icon">☀️</span>
                     <span id="theme-badge" class="badge-unlocked hidden">Greenhouse</span>
+                    <span id="pond-event-badge" class="pond-event-badge hidden"></span>
                 </div>
                 <div id="evo-desc" class="text-xs opacity-75 max-w-xs italic leading-tight mt-1">A quiet, humble beginning.</div>
             </div>
@@ -707,7 +713,11 @@
         { id: 'bee_costume', name: 'Busy Bee Sweater', cost: 8000, bonusRibbits: 30, svgOverlay: '<path d="M31 49 Q50 42 69 49 L66 72 Q50 81 34 72 Z" fill="#facc15" stroke="#a16207" stroke-width="2"/><path d="M34 55 L67 55 M34 65 L67 65" stroke="#1f2937" stroke-width="5"/><path d="M39 48 Q31 40 28 47 Q31 54 38 53 M61 48 Q69 40 72 47 Q69 54 62 53" fill="#fef3c7" stroke="#d6d3d1" stroke-width="2"/>' },
         { id: 'leaf_cloak', name: 'Enchanted Leaf Cloak', cost: 12000, bonusRibbits: 40, svgOverlay: '<path d="M29 49 Q50 43 71 49 L67 73 Q51 82 33 73 Z" fill="#15803d" stroke="#064e3b" stroke-width="2"/><path d="M50 47 Q39 57 50 72 Q61 57 50 47 Z" fill="#86efac"/><path d="M50 50 L50 69 M50 58 L44 55 M50 62 L56 58" stroke="#166534" stroke-width="2" fill="none"/><path d="M30 51 Q23 46 22 54 Q25 60 33 58 M70 51 Q77 46 78 54 Q75 60 67 58" fill="#22c55e" stroke="#166534" stroke-width="2"/>' },
         { id: 'astronaut_helmet', name: 'Pond Explorer Helmet', cost: 18000, bonusRibbits: 60, svgOverlay: '<path d="M25 43 Q25 13 50 13 Q75 13 75 43 L70 53 Q50 60 30 53 Z" fill="#bae6fd" fill-opacity=".45" stroke="#e0f2fe" stroke-width="4"/><path d="M30 45 Q50 52 70 45" fill="none" stroke="#fff" stroke-width="3"/><circle cx="67" cy="25" r="3" fill="#fff" opacity=".8"/><path d="M35 55 L65 55" stroke="#64748b" stroke-width="3"/>' },
-        { id: 'halo', name: 'Little Star Halo', cost: 25000, bonusRibbits: 75, svgOverlay: '<ellipse cx="50" cy="12" rx="18" ry="6" fill="none" stroke="#fde047" stroke-width="4"/><ellipse cx="50" cy="12" rx="18" ry="6" fill="none" stroke="#fff7ae" stroke-width="1.5"/><path d="M50 1 L52 6 L57 6 L53 9 L55 14 L50 11 L45 14 L47 9 L43 6 L48 6 Z" fill="#fff7ae"/>' }
+        { id: 'halo', name: 'Little Star Halo', cost: 25000, bonusRibbits: 75, svgOverlay: '<ellipse cx="50" cy="12" rx="18" ry="6" fill="none" stroke="#fde047" stroke-width="4"/><ellipse cx="50" cy="12" rx="18" ry="6" fill="none" stroke="#fff7ae" stroke-width="1.5"/><path d="M50 1 L52 6 L57 6 L53 9 L55 14 L50 11 L45 14 L47 9 L43 6 L48 6 Z" fill="#fff7ae"/>' },
+        { id: 'mushroom_cap', name: 'Toadstool Bonnet', cost: 7000, bonusRibbits: 26, svgOverlay: '<path d="M28 29 Q31 9 50 9 Q69 9 72 29 Z" fill="#ef4444" stroke="#991b1b" stroke-width="2"/><circle cx="41" cy="19" r="3" fill="#fff"/><circle cx="57" cy="15" r="3" fill="#fff"/><circle cx="62" cy="25" r="2" fill="#fff"/><path d="M27 29 Q50 34 73 29" fill="none" stroke="#fef3c7" stroke-width="4"/>' },
+        { id: 'rain_boots', name: 'Little Puddle Boots', cost: 4000, bonusRibbits: 14, svgOverlay: '<path d="M28 68 L43 68 L43 78 Q43 84 36 84 L27 84 Q24 81 27 77 Z M57 68 L72 68 L73 77 Q76 81 73 84 L64 84 Q57 84 57 78 Z" fill="#f97316" stroke="#9a3412" stroke-width="2"/><path d="M28 77 L42 77 M58 77 L72 77" stroke="#fde68a" stroke-width="3"/>' },
+        { id: 'royal_cape', name: 'Marsh Monarch Cape', cost: 30000, bonusRibbits: 90, svgOverlay: '<path d="M31 46 Q50 54 69 46 L76 77 Q50 88 24 77 Z" fill="#7e22ce" stroke="#facc15" stroke-width="3"/><path d="M50 53 L50 80" stroke="#fef3c7" stroke-width="2"/><circle cx="50" cy="61" r="3" fill="#fde047"/><path d="M31 48 Q50 59 69 48" fill="none" stroke="#facc15" stroke-width="3"/>' },
+        { id: 'shell_backpack', name: 'Explorer Shell Pack', cost: 14000, bonusRibbits: 48, svgOverlay: '<ellipse cx="76" cy="58" rx="12" ry="17" fill="#a16207" stroke="#fcd34d" stroke-width="3"/><path d="M76 42 L76 74 M64 58 L88 58 M67 48 L85 68 M85 48 L67 68" stroke="#fef3c7" stroke-width="1.5"/><path d="M68 45 Q62 48 64 54 M68 70 Q62 66 64 61" fill="none" stroke="#fcd34d" stroke-width="3"/>' }
     ];
 
     // --- EXPANDED 90+ FROG ROSTER ---
@@ -788,6 +798,28 @@
         { id: 68, species: "Void Singularity Spirit", rarity: "Cosmic", typeCat: "Cosmic", colour: "#c084fc", bonusWeather: "idle", bonusMult: 65.0, pattern: "galaxy", effectClass: "cosmic", isDLC: false },
         { id: 69, species: "Supernova Flare Hopper", rarity: "Cosmic", typeCat: "Cosmic", colour: "#f43f5e", bonusWeather: "idle", bonusMult: 90.0, pattern: "crystal", effectClass: "cosmic", isDLC: false },
         { id: 70, species: "Interstellar Horizon Jumper", rarity: "Cosmic", typeCat: "Cosmic", colour: "#38bdf8", bonusWeather: "snow", bonusMult: 120.0, pattern: "galaxy", effectClass: "cosmic", isDLC: false },
+        { id: 71, species: "Raindrop Canopy Dancer", rarity: "Rainforest", typeCat: "Amphibian", colour: "#0ea5e9", bonusWeather: "rain", bonusMult: 8.2, pattern: "dots", effectClass: "none", isDLC: false },
+        { id: 72, species: "Velvet Moss Prowler", rarity: "Rainforest", typeCat: "Amphibian", colour: "#166534", bonusWeather: "idle", bonusMult: 8.4, pattern: "leaf", effectClass: "none", isDLC: false },
+        { id: 73, species: "Cinnamon Bark Hopper", rarity: "Rainforest", typeCat: "Amphibian", colour: "#b45309", bonusWeather: "snow", bonusMult: 8.6, pattern: "stripes", effectClass: "none", isDLC: false },
+        { id: 74, species: "Jade Raincaller", rarity: "Rainforest", typeCat: "Elemental", colour: "#14b8a6", bonusWeather: "rain", bonusMult: 8.8, pattern: "lightning", effectClass: "electric", isDLC: false },
+        { id: 75, species: "Moonlit Mushroom Sprite", rarity: "Rainforest", typeCat: "Mushroom", colour: "#a855f7", bonusWeather: "idle", bonusMult: 9.0, pattern: "shroom", effectClass: "aura", isDLC: false },
+        { id: 76, species: "Golden Bromeliad Keeper", rarity: "Rainforest", typeCat: "Floral", colour: "#eab308", bonusWeather: "rain", bonusMult: 9.2, pattern: "petal", effectClass: "aura", isDLC: false },
+        { id: 77, species: "Glacier Fern Leaper", rarity: "Rainforest", typeCat: "Floral", colour: "#67e8f9", bonusWeather: "snow", bonusMult: 9.4, pattern: "leaf", effectClass: "none", isDLC: false },
+        { id: 78, species: "Prismatic River Guardian", rarity: "Rainforest", typeCat: "Mystic", colour: "#818cf8", bonusWeather: "idle", bonusMult: 9.6, pattern: "rainbow", effectClass: "aura", isDLC: false },
+        { id: 79, species: "Thunderhead Oracle", rarity: "Rainforest", typeCat: "Mystic", colour: "#2563eb", bonusWeather: "rain", bonusMult: 9.8, pattern: "lightning", effectClass: "electric", isDLC: false },
+        { id: 80, species: "Ancient Root Sentinel", rarity: "Rainforest", typeCat: "Mystic", colour: "#65a30d", bonusWeather: "snow", bonusMult: 10.0, pattern: "stars", effectClass: "aura", isDLC: false },
+
+        // --- NEW LEGENDARY & COSMIC FRIENDS ---
+        { id: 81, species: "Dawnfire Phoenixling", rarity: "Legendary", typeCat: "Mythical", colour: "#fb7185", bonusWeather: "idle", bonusMult: 34.0, pattern: "rainbow", effectClass: "legendary", isDLC: false },
+        { id: 82, species: "Glacial Crown Toad", rarity: "Legendary", typeCat: "Elemental", colour: "#67e8f9", bonusWeather: "snow", bonusMult: 38.0, pattern: "crystal", effectClass: "electric", isDLC: false },
+        { id: 83, species: "Tempest Cloud Monarch", rarity: "Legendary", typeCat: "Elemental", colour: "#64748b", bonusWeather: "rain", bonusMult: 42.0, pattern: "lightning", effectClass: "legendary", isDLC: false },
+        { id: 84, species: "Evergreen Worldheart", rarity: "Legendary", typeCat: "Mythical", colour: "#22c55e", bonusWeather: "idle", bonusMult: 46.0, pattern: "leaf", effectClass: "legendary", isDLC: false },
+        { id: 85, species: "Aurora Borealis Spirit", rarity: "Legendary", typeCat: "Cosmic", colour: "#2dd4bf", bonusWeather: "snow", bonusMult: 50.0, pattern: "rainbow", effectClass: "legendary", isDLC: false },
+        { id: 86, species: "Eclipse Starwatcher", rarity: "Legendary", typeCat: "Cosmic", colour: "#7c3aed", bonusWeather: "idle", bonusMult: 55.0, pattern: "stars", effectClass: "legendary", isDLC: false },
+        { id: 87, species: "Nebula Tide Weaver", rarity: "Cosmic", typeCat: "Cosmic", colour: "#c084fc", bonusWeather: "rain", bonusMult: 140.0, pattern: "galaxy", effectClass: "cosmic", isDLC: false },
+        { id: 88, species: "Quasar Heart Jumper", rarity: "Cosmic", typeCat: "Cosmic", colour: "#fb7185", bonusWeather: "idle", bonusMult: 165.0, pattern: "crystal", effectClass: "cosmic", isDLC: false },
+        { id: 89, species: "Astral Rainbow Hopper", rarity: "Cosmic", typeCat: "Cosmic", colour: "#f0abfc", bonusWeather: "snow", bonusMult: 190.0, pattern: "rainbow", effectClass: "cosmic", isDLC: false },
+        { id: 90, species: "Eternal Pond Singularity", rarity: "Cosmic", typeCat: "Cosmic", colour: "#38bdf8", bonusWeather: "idle", bonusMult: 220.0, pattern: "galaxy", effectClass: "cosmic", isDLC: false },
 
         // --- BOTANICAL GREENHOUSE DLC FROGS ---
         { id: 1001, species: "Monstera Terrarium Frog", rarity: "DLC", typeCat: "Botanical", colour: "#10b981", bonusWeather: "idle", bonusMult: 3.0, pattern: "leaf", effectClass: "none", isDLC: true },
@@ -823,6 +855,8 @@
         dlcUnlocked: false,
         greenhouseActive: false,
         ghPerks: { orchid: 0, mister: 0 },
+        pondEventUntil: 0,
+        pondEventNextAt: 0,
         placedDecors: [],
         placingDecorType: null,
         activeCompendiumTab: 'friends',
@@ -930,6 +964,7 @@
 
     function startGame() {
         state.gameStarted = true;
+        if (!state.pondEventNextAt) state.pondEventNextAt = Date.now() + 45000;
         
         if (localStorage.getItem("dlc_greenhouse_unlocked") === "true") {
             state.dlcUnlocked = true;
@@ -944,6 +979,34 @@
         const pond = document.getElementById('pond-container');
         if (pond) pond.classList.add('visible');
         updateUI();
+    }
+
+    function isPondEventActive(now = Date.now()) {
+        return state.pondEventUntil > now;
+    }
+
+    function updatePondEvent(now = Date.now()) {
+        if (!state.gameStarted) return;
+
+        if (state.pondEventUntil && now >= state.pondEventUntil) {
+            state.pondEventUntil = 0;
+            state.pondEventNextAt = now + 120000;
+            showToast("The Firefly Festival has ended. The pond will glow again soon!");
+        }
+        if (!state.pondEventUntil && now >= state.pondEventNextAt) {
+            state.pondEventUntil = now + 30000;
+            showToast("✨ Firefly Festival! Earn double Ribbits for 30 seconds!");
+        }
+
+        const badge = document.getElementById('pond-event-badge');
+        if (!badge) return;
+        if (isPondEventActive(now)) {
+            const secondsLeft = Math.ceil((state.pondEventUntil - now) / 1000);
+            badge.innerText = `✨ Firefly Festival · ${secondsLeft}s · 2x Ribbits`;
+            badge.classList.remove('hidden');
+        } else {
+            badge.classList.add('hidden');
+        }
     }
 
     function pickRandomSubtitle() {
@@ -1561,10 +1624,13 @@
     }
 
     function gainRibbits(amt) {
-        state.ribbits += amt;
-        state.totalInEvo += amt;
+        updatePondEvent();
+        const earned = amt * (isPondEventActive() ? 2 : 1);
+        state.ribbits += earned;
+        state.totalInEvo += earned;
         if (state.totalInEvo >= state.evoGoal) evolve();
         updateUI();
+        return earned;
     }
 
     function evolve() {
@@ -1854,9 +1920,9 @@
 
         const ghBonus = state.greenhouseActive ? 1.5 : 1.0;
         const power = 5 * Math.pow(1.5, state.clickLv - 1) * state.mult * ghBonus * synergyBonus;
-        gainRibbits(power);
+        const earned = gainRibbits(power);
         if (e && e.clientX) {
-            spawnText(e.clientX, e.clientY, `+${Math.floor(power)}`);
+            spawnText(e.clientX, e.clientY, `+${Math.floor(earned)}`);
             spawnRipple(e.clientX, e.clientY);
         }
     }
@@ -2307,6 +2373,7 @@
 
     setInterval(() => {
         if (!state.gameStarted) return;
+        updatePondEvent();
         let passive = state.totems * 8;
         state.placedDecors.forEach(d => {
             if (d.type === 'lantern') passive += 25;
