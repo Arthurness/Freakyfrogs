@@ -19,7 +19,6 @@
             --gh-bottom: #065f46;
             --gh-accent: #a7f3d0;
         }
-
         body {
             margin: 0;
             overflow: hidden;
@@ -284,11 +283,13 @@
         }
         .park-scene {
             position: fixed; inset: 0; z-index: 1100; display: none; overflow: hidden;
+            animation: park-arrive .55s cubic-bezier(.16,.85,.25,1);
             background:
                 radial-gradient(ellipse at 12% 65%, #fde047 0 3px, transparent 4px),
                 radial-gradient(ellipse at 91% 71%, #f9a8d4 0 4px, transparent 5px),
                 linear-gradient(180deg, #38bdf8 0%, #7dd3fc 34%, #a7f3d0 35%, #4ade80 67%, #65a30d 100%);
         }
+        @keyframes park-arrive { from { opacity: 0; transform: scale(1.025); } to { opacity: 1; transform: scale(1); } }
         body.park-active .park-scene { display: block; }
         .park-scene::before {
             content: ""; position: absolute; inset: 31% 0 0; z-index: 1;
@@ -327,6 +328,118 @@
             background: linear-gradient(90deg, #fcd34d, #fef3c7 45%, #fbbf24);
             opacity: .82; pointer-events: none;
         }
+        .park-pond {
+            position: absolute; z-index: 3; left: -3%; bottom: 8%; width: 25%; height: 23%;
+            border: 9px solid #65a30d; border-radius: 48% 52% 43% 57%;
+            background: radial-gradient(ellipse at 44% 34%, #a5f3fc 0 3%, transparent 3.5%),
+                        linear-gradient(145deg, #38bdf8, #0284c7 70%, #075985);
+            box-shadow: inset 0 0 0 6px rgba(224,242,254,.35), inset 0 -12px 0 rgba(8,145,178,.28),
+                        0 10px 0 rgba(20,83,45,.22);
+            transform: rotate(-8deg);
+            animation: garden-pond-shimmer 4s ease-in-out infinite alternate;
+        }
+        @keyframes garden-pond-shimmer { to { box-shadow: inset 0 0 0 8px rgba(224,242,254,.42), inset 0 -12px 0 rgba(8,145,178,.28), 0 10px 0 rgba(20,83,45,.22); } }
+        .park-pond::before, .park-pond::after {
+            content: ""; position: absolute; width: 30px; height: 12px; border-top: 3px solid rgba(224,242,254,.7);
+            border-radius: 50%; animation: garden-water-ring 2.5s ease-in-out infinite;
+        }
+        .park-pond::before { left: 22%; top: 35%; }
+        .park-pond::after { right: 20%; top: 58%; animation-delay: -1.2s; }
+        @keyframes garden-water-ring { 50% { transform: scale(1.55); opacity: .4; } }
+        .park-lily {
+            position: absolute; z-index: 1; width: 48px; height: 26px; border-radius: 50% 50% 45% 45%;
+            background: radial-gradient(ellipse at 44% 32%, #bef264, #4d7c0f 85%);
+            box-shadow: inset 0 -3px rgba(20,83,45,.22), 0 3px 4px rgba(8,47,73,.18);
+        }
+        .park-lily::after { content: "🌼"; position: absolute; left: 13px; top: -19px; font-size: 1rem; }
+        .park-lily-one { left: 16%; top: 31%; }
+        .park-lily-two { left: 57%; top: 61%; transform: scale(.78); }
+        .park-treehouse {
+            position: absolute; z-index: 4; left: 2%; top: 28%; width: 130px; height: 152px;
+            pointer-events: none;
+        }
+        .park-treehouse-trunk {
+            position: absolute; left: 51px; top: 57px; width: 33px; height: 96px;
+            border: 5px solid #854d0e; border-radius: 13px;
+            background: repeating-linear-gradient(90deg, #a16207 0 10px, #92400e 11px 15px);
+            box-shadow: 5px 5px 0 rgba(69,26,3,.18);
+        }
+        .park-treehouse-canopy {
+            position: absolute; left: 0; top: 0; width: 130px; height: 96px;
+            border: 5px solid #166534; border-radius: 55% 45% 48% 52%;
+            background: radial-gradient(ellipse at 30% 32%, #bef264, #4ade80 58%, #15803d);
+            box-shadow: inset 0 -8px rgba(20,83,45,.16), 0 8px 0 rgba(20,83,45,.2);
+            animation: treehouse-breathe 5s ease-in-out infinite alternate;
+        }
+        @keyframes treehouse-breathe { to { transform: rotate(2deg) scale(1.025); } }
+        .park-treehouse-window {
+            position: absolute; left: 52px; top: 44px; width: 28px; height: 31px;
+            border: 4px solid #854d0e; border-radius: 50% 50% 8px 8px;
+            background: #bae6fd; box-shadow: inset 0 -8px #fef3c7;
+        }
+        .park-treehouse-ladder {
+            position: absolute; left: 60px; top: 82px; width: 29px; height: 70px;
+            border-left: 4px solid #713f12; border-right: 4px solid #713f12;
+            background: repeating-linear-gradient(0deg, transparent 0 13px, #713f12 14px 17px);
+        }
+        .park-butterfly {
+            position: absolute; z-index: 11; left: 0; top: 0; width: 38px; height: 32px;
+            pointer-events: none; animation: butterfly-dance 8s ease-in-out infinite;
+        }
+        .park-butterfly::before, .park-butterfly::after {
+            content: ""; position: absolute; top: 3px; width: 16px; height: 22px;
+            border-radius: 80% 20% 75% 25%; background: #f0abfc;
+            box-shadow: inset 2px 2px rgba(255,255,255,.55);
+            transform-origin: 100% 80%; animation: butterfly-wings .32s ease-in-out infinite alternate;
+        }
+        .park-butterfly::before { left: 2px; transform: rotate(-24deg); }
+        .park-butterfly::after { right: 2px; transform: scaleX(-1) rotate(-24deg); background: #fde047; }
+        @keyframes butterfly-wings { to { scale: .58 1; } }
+        @keyframes butterfly-dance {
+            0%,100% { transform: translate(0,0) rotate(-5deg); }
+            25% { transform: translate(48px,-32px) rotate(9deg); }
+            55% { transform: translate(105px,8px) rotate(-8deg); }
+            78% { transform: translate(54px,32px) rotate(6deg); }
+        }
+        .park-firefly-layer { position: absolute; inset: 0; z-index: 25; pointer-events: none; }
+        .park-firefly {
+            position: absolute; width: 42px; height: 42px; padding: 0;
+            display: grid; place-items: center; border: 0; border-radius: 50%;
+            background: transparent; pointer-events: auto; cursor: pointer; touch-action: manipulation;
+            animation: firefly-drift 3.2s ease-in-out infinite alternate;
+            filter: drop-shadow(0 0 8px #fef08a);
+            transition: scale .16s ease, filter .16s ease;
+        }
+        .park-firefly:nth-child(2n) { animation-duration: 4.1s; }
+        .park-firefly:nth-child(3n) { animation-duration: 2.8s; }
+        .park-firefly:hover { scale: 1.24; filter: drop-shadow(0 0 15px #fff7ad); }
+        .park-firefly:active { scale: .84; }
+        .park-firefly-core {
+            width: 15px; height: 15px; border-radius: 50%;
+            background: radial-gradient(circle at 35% 30%, #fff, #fef08a 48%, #facc15);
+            box-shadow: 0 0 8px 5px rgba(253,224,71,.52), 0 0 25px 10px rgba(253,224,71,.23);
+            animation: firefly-pulse 1.4s ease-in-out infinite alternate;
+        }
+        .park-firefly::before, .park-firefly::after {
+            content: ""; position: absolute; top: 7px; width: 10px; height: 13px;
+            border-radius: 80% 20%; background: rgba(224,242,254,.8);
+            animation: butterfly-wings .4s ease-in-out infinite alternate;
+        }
+        .park-firefly::before { left: 4px; transform: rotate(-26deg); }
+        .park-firefly::after { right: 4px; transform: scaleX(-1) rotate(-26deg); }
+        .park-firefly.is-catching { pointer-events: none; animation: firefly-catch .48s ease-in forwards; }
+        @keyframes firefly-pulse { to { scale: .7; opacity: .68; } }
+        @keyframes firefly-drift { to { translate: 8px -14px; } }
+        @keyframes firefly-catch { to { transform: translateY(-45px) scale(.05); opacity: 0; } }
+        .park-glow-counter {
+            position: absolute; z-index: 56; right: 2%; bottom: 9%;
+            padding: 8px 13px; border: 3px solid #fde68a; border-radius: 16px;
+            background: linear-gradient(145deg, rgba(76,29,149,.94), rgba(109,40,217,.88));
+            color: #fff7ad; font-size: .95rem; font-weight: 700;
+            box-shadow: 0 5px 0 rgba(69,26,3,.24), 0 0 18px rgba(253,224,71,.2);
+            animation: glow-counter-shimmer 3.3s ease-in-out infinite alternate;
+        }
+        @keyframes glow-counter-shimmer { to { box-shadow: 0 5px 0 rgba(69,26,3,.24), 0 0 23px rgba(253,224,71,.42); } }
         .park-stage > button, .park-exit, .park-page-button {
             transition: transform .16s ease, filter .16s ease, background-color .16s ease;
         }
@@ -442,7 +555,7 @@
             animation: park-frog-idle 3.2s ease-in-out infinite;
             transition: filter .15s ease;
         }
-        @keyframes park-frog-idle { 0%,100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-2px) rotate(1deg); } }
+        @keyframes park-frog-idle { 0%,78%,100% { transform: translateY(0) rotate(0) scale(1); } 86% { transform: translateY(-7px) rotate(-4deg) scale(1.04); } 94% { transform: translateY(1px) rotate(2deg) scale(.98); } }
         .park-frog:nth-child(2n) { animation-delay: -1.1s; }
         .park-frog:nth-child(3n) { animation-delay: -2.2s; }
         .park-frog:active:not(.is-held) { filter: brightness(1.18); }
@@ -486,6 +599,12 @@
             opacity: 0; transition: opacity .2s;
         }
         .park-activity.is-visible { opacity: 1; }
+        @media (max-width: 700px) {
+            .park-treehouse { transform: scale(.72); transform-origin: top left; }
+            .park-pond { width: 31%; height: 17%; left: -7%; }
+            .park-firefly { width: 48px; height: 48px; }
+            .park-glow-counter { right: 2%; bottom: 8%; max-width: 47vw; padding: 6px 8px; font-size: .75rem; }
+        }
         @media (prefers-reduced-motion: reduce) {
             *, *::before, *::after {
                 scroll-behavior: auto !important;
@@ -558,6 +677,9 @@
             .park-balloon { right: 1%; top: 24%; transform: scale(.72); transform-origin: top right; }
             .park-sun { top: 18%; left: 5%; width: 56px; height: 56px; }
             .park-path { left: 0; right: 0; height: 27%; }
+            .park-pond { left: -9%; bottom: 8%; width: 35%; height: 18%; }
+            .park-treehouse { left: -16px; top: 36%; transform: scale(.72); transform-origin: top left; }
+            .park-glow-counter { right: 2%; bottom: 8%; max-width: 46vw; padding: 6px 8px; font-size: .75rem; }
             .park-frog { width: 50px; height: 58px; }
             .park-frog .frog-sprite { width: 44px; height: 44px; }
             .park-frog-name { font-size: .6rem; }
@@ -939,6 +1061,18 @@
         <div class="park-cloud park-cloud-one" aria-hidden="true"></div>
         <div class="park-cloud park-cloud-two" aria-hidden="true"></div>
         <div class="park-path" aria-hidden="true"></div>
+        <div class="park-pond" aria-hidden="true">
+            <span class="park-lily park-lily-one"></span>
+            <span class="park-lily park-lily-two"></span>
+        </div>
+        <div class="park-treehouse" aria-hidden="true">
+            <span class="park-treehouse-trunk"></span>
+            <span class="park-treehouse-canopy"></span>
+            <span class="park-treehouse-window"></span>
+            <span class="park-treehouse-ladder"></span>
+        </div>
+        <span class="park-butterfly" style="left:42%;top:38%;animation-delay:-2.7s" aria-hidden="true"></span>
+        <span class="park-butterfly" style="left:71%;top:49%;animation-delay:-5.2s;scale:.75" aria-hidden="true"></span>
         <span class="park-bloom" style="left:5%;top:58%" aria-hidden="true">🌼</span>
         <span class="park-bloom" style="left:22%;top:72%;animation-delay:-.8s" aria-hidden="true">🍄</span>
         <span class="park-bloom" style="left:73%;top:57%;animation-delay:-1.6s" aria-hidden="true">🌷</span>
@@ -954,9 +1088,11 @@
             <span class="park-balloon-basket">🐸</span>
         </div>
         <div class="park-floor"></div>
+        <div id="park-firefly-layer" class="park-firefly-layer" aria-label="Tap glowing fireflies to collect garden Ribbits"></div>
         <div id="park-frog-layer"></div>
     </div>
     <div id="park-activity" class="park-activity" aria-live="polite"></div>
+    <div id="park-glow-counter" class="park-glow-counter" aria-live="polite"></div>
     <div class="park-instructions">Drag your frogs onto the benches, swing, slide, or balloon basket!</div>
 </div>
 
@@ -1425,6 +1561,8 @@
         cafeTreatUntil: 0,
         cafeTipReadyAt: 0,
         cafeTreatActive: false,
+        gardenGlowReadyAt: 0,
+        gardenGlowCollected: 0,
         expeditions: [
             { id: 'exp_misty_woods', title: 'Misty Woods Foraging', desc: 'Send a frog to search ancient pine needles for hidden Ribbits and seeds.', durationSec: 30, rewardRibbits: 1200, rewardMultBonus: 0.1, activeFrogId: null, startTime: 0 },
             { id: 'exp_crystal_springs', title: 'Crystal Springs Dive', desc: 'Dive deep into crystal eddies for legendary crystal shards.', durationSec: 90, rewardRibbits: 8500, rewardMultBonus: 0.3, activeFrogId: null, startTime: 0 },
@@ -1439,6 +1577,7 @@
     const cafePhysicsProps = new Map();
     let cafeCoinSequence = 0;
     let parkActivityTimer = 0;
+    let parkGlowTimer = 0;
     const parkPhysicsProps = new Map();
     const parkFrogPositions = new Map();
     let parkPage = 0;
@@ -1564,6 +1703,8 @@
         state.cafeTreatUntil = 0;
         state.cafeTipReadyAt = 0;
         state.cafeTreatActive = false;
+        state.gardenGlowReadyAt = 0;
+        state.gardenGlowCollected = 0;
         state.evoGoal = 100;
         state.cafeMode = false;
         document.body.classList.remove('cafe-active');
@@ -2490,7 +2631,9 @@
             decors: state.placedDecors,
             expeditions: state.expeditions,
             cafeTreatUntil: state.cafeTreatUntil,
-            cafeTipReadyAt: state.cafeTipReadyAt
+            cafeTipReadyAt: state.cafeTipReadyAt,
+            gardenGlowReadyAt: state.gardenGlowReadyAt,
+            gardenGlowCollected: state.gardenGlowCollected
         };
         const jsonStr = JSON.stringify(saveData);
         const checksum = jsonStr.split('').reduce((a, c) => a + c.charCodeAt(0), 0) % 999999;
@@ -2556,6 +2699,8 @@
             if (decoded.expeditions) state.expeditions = decoded.expeditions;
             state.cafeTreatUntil = decoded.cafeTreatUntil || 0;
             state.cafeTipReadyAt = decoded.cafeTipReadyAt || 0;
+            state.gardenGlowReadyAt = decoded.gardenGlowReadyAt || 0;
+            state.gardenGlowCollected = Math.max(0, Math.min(5, decoded.gardenGlowCollected || 0));
 
             if (state.dlcUnlocked) {
                 localStorage.setItem("dlc_greenhouse_unlocked", "true");
@@ -3201,12 +3346,15 @@
         document.body.classList.remove('cafe-active');
         document.body.classList.add('park-active');
         parkPage = 0;
+        spawnGardenFireflies();
         renderFrogPondPage();
     }
 
     function closeFrogPond() {
         if (!state.parkMode) return;
         stopParkPhysics();
+        clearTimeout(parkGlowTimer);
+        parkGlowTimer = 0;
         state.parkMode = false;
         document.body.classList.remove('park-active');
         if (state.cafeMode) {
@@ -3214,6 +3362,80 @@
             setupCafePhysics();
         }
         updateUI();
+    }
+
+    function updateGardenGlowCounter() {
+        const counter = document.getElementById('park-glow-counter');
+        if (!counter) return;
+        const cooldownSeconds = Math.ceil(Math.max(0, state.gardenGlowReadyAt - Date.now()) / 1000);
+        if (state.gardenGlowCollected >= 5 && cooldownSeconds > 0) {
+            counter.textContent = `✨ Fireflies restock in ${Math.floor(cooldownSeconds / 60)}:${String(cooldownSeconds % 60).padStart(2, '0')}`;
+        } else {
+            counter.textContent = `✨ Fireflies ${state.gardenGlowCollected}/5 · tap to catch`;
+        }
+    }
+
+    function spawnGardenFireflies() {
+        const layer = document.getElementById('park-firefly-layer');
+        if (!layer) return;
+        clearTimeout(parkGlowTimer);
+        parkGlowTimer = 0;
+        if (state.gardenGlowReadyAt && Date.now() >= state.gardenGlowReadyAt) {
+            state.gardenGlowReadyAt = 0;
+            state.gardenGlowCollected = 0;
+        }
+        if (state.gardenGlowCollected >= 5 && !state.gardenGlowReadyAt) {
+            state.gardenGlowCollected = 0;
+        }
+        layer.innerHTML = '';
+        const count = Math.max(0, 5 - state.gardenGlowCollected);
+        for (let index = 0; index < count; index++) {
+            const firefly = document.createElement('button');
+            firefly.type = 'button';
+            firefly.className = 'park-firefly';
+            firefly.setAttribute('aria-label', 'Catch a glowing firefly for garden Ribbits');
+            firefly.style.left = `${12 + Math.random() * 76}%`;
+            firefly.style.top = `${35 + Math.random() * 39}%`;
+            firefly.style.animationDelay = `${-Math.random() * 3}s`;
+            firefly.innerHTML = '<span class="park-firefly-core" aria-hidden="true"></span>';
+            firefly.addEventListener('click', catchGardenFirefly, { once: true });
+            layer.appendChild(firefly);
+        }
+        updateGardenGlowCounter();
+        const remainingMs = state.gardenGlowReadyAt - Date.now();
+        if (remainingMs > 0) {
+            parkGlowTimer = setTimeout(() => {
+                if (!state.parkMode) return;
+                state.gardenGlowReadyAt = 0;
+                state.gardenGlowCollected = 0;
+                spawnGardenFireflies();
+                showParkActivity('The fireflies are back! Catch them all!');
+            }, remainingMs);
+        }
+    }
+
+    function catchGardenFirefly(event) {
+        if (!state.parkMode || state.gardenGlowCollected >= 5) return;
+        const firefly = event.currentTarget;
+        if (firefly.classList.contains('is-catching')) return;
+        firefly.classList.add('is-catching');
+        state.gardenGlowCollected++;
+        const earned = gainRibbits(35);
+        showParkActivity(`Firefly caught! +${Math.floor(earned).toLocaleString()} Ribbits · ${state.gardenGlowCollected}/5`);
+        updateGardenGlowCounter();
+        setTimeout(() => firefly.remove(), 480);
+        if (state.gardenGlowCollected === 5) {
+            clearTimeout(parkGlowTimer);
+            state.gardenGlowReadyAt = Date.now() + 5 * 60_000;
+            updateGardenGlowCounter();
+            parkGlowTimer = setTimeout(() => {
+                if (!state.parkMode) return;
+                state.gardenGlowReadyAt = 0;
+                state.gardenGlowCollected = 0;
+                spawnGardenFireflies();
+                showParkActivity('The fireflies are back! Catch them all!');
+            }, Math.max(0, state.gardenGlowReadyAt - Date.now()));
+        }
     }
 
     function changeFrogPondPage(direction) {
@@ -3863,6 +4085,7 @@
 
     setInterval(() => {
         if (!state.gameStarted) return;
+        if (state.parkMode) updateGardenGlowCounter();
         if ((state.cafeTreatUntil > Date.now()) !== state.cafeTreatActive) updateUI();
         updatePondEvent();
         let passive = state.totems * 8;
@@ -3940,6 +4163,10 @@
                 state.ghPerks = decoded.perks || { orchid: 0, mister: 0 };
                 state.placedDecors = decoded.decors || [];
                 if (decoded.expeditions) state.expeditions = decoded.expeditions;
+                state.cafeTreatUntil = decoded.cafeTreatUntil || 0;
+                state.cafeTipReadyAt = decoded.cafeTipReadyAt || 0;
+                state.gardenGlowReadyAt = decoded.gardenGlowReadyAt || 0;
+                state.gardenGlowCollected = Math.max(0, Math.min(5, decoded.gardenGlowCollected || 0));
 
                 if (state.dlcUnlocked) {
                     localStorage.setItem("dlc_greenhouse_unlocked", "true");
