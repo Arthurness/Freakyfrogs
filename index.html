@@ -88,6 +88,8 @@
         @keyframes beam-shine { 0% { opacity: 0.3; } 100% { opacity: 0.8; } }
 
         body.cafe-active #pond-container { display: none !important; }
+        body.park-active #pond-container, body.park-active #cafe-scene { display: none !important; }
+        body.park-active .ui-element { opacity: 0 !important; pointer-events: none !important; }
         #cafe-scene {
             position: fixed; inset: 0; z-index: 1100; display: none; overflow: hidden;
             pointer-events: auto;
@@ -172,21 +174,153 @@
         .cafe-physics-prop.is-unavailable { opacity: .65; }
         .cafe-physics-prop small { max-width: 100%; font-size: .68rem; font-weight: 400; }
         .cafe-tip-prop, .cafe-takeaway-prop { width: 108px; min-height: 92px; padding: 7px; }
+        .cafe-tip-prop, .cafe-takeaway-prop {
+            width: 66px; min-height: 66px; padding: 0;
+            border: 0; border-radius: 0; background: transparent; box-shadow: none;
+            color: transparent; text-shadow: none;
+        }
+        .cafe-tip-prop:hover, .cafe-takeaway-prop:hover { filter: drop-shadow(0 5px 5px rgba(69,26,3,.35)); }
         .cafe-tip-jar-art {
-            position: relative; display: block; width: 42px; height: 44px;
+            position: relative; display: block; width: 54px; height: 61px;
             border: 3px solid #78350f; border-radius: 8px 8px 13px 13px;
             background: linear-gradient(90deg, rgba(255,255,255,.8), rgba(125,211,252,.6) 35%, rgba(255,255,255,.55));
-            box-shadow: inset 0 -7px rgba(161,98,7,.28);
+            box-shadow: inset 0 -7px rgba(125,211,252,.25), 0 5px 0 rgba(69,26,3,.22);
         }
         .cafe-tip-jar-art::before {
             content: ""; position: absolute; top: -8px; left: 6px; right: 6px; height: 6px;
-            border: 2px solid #78350f; border-radius: 5px; background: #f59e0b;
+            border: 2px solid #78350f; border-radius: 5px; background: #bae6fd;
         }
         .cafe-tip-jar-art::after {
-            content: "🪙"; position: absolute; left: 5px; right: 5px; bottom: 2px;
-            font-size: 1.2rem; line-height: 1;
+            content: ""; position: absolute; top: -3px; left: 50%; width: 16px; height: 3px;
+            transform: translateX(-50%); border-radius: 3px; background: #78350f;
         }
-        .cafe-takeaway-art { font-size: 2rem; line-height: 1; }
+        .cafe-takeaway-art {
+            position: relative; display: block; width: 48px; height: 57px;
+            clip-path: polygon(8% 0, 92% 0, 80% 100%, 20% 100%);
+            background: linear-gradient(90deg, #fef3c7, #fb923c 46%, #fef3c7);
+            border-bottom: 4px solid #9a3412;
+        }
+        .cafe-takeaway-art::before {
+            content: ""; position: absolute; top: 5px; left: 18px; width: 13px; height: 17px;
+            border-radius: 0 0 50% 50%; background: #92400e;
+        }
+        .cafe-coin {
+            width: 48px; height: 48px; min-height: 48px; padding: 0;
+            border: 4px solid #a16207; border-radius: 50%;
+            background: radial-gradient(circle at 35% 30%, #fef08a, #eab308 72%);
+            color: #854d0e; font-size: 1.4rem; box-shadow: 0 5px 0 rgba(69,26,3,.42);
+        }
+        .cafe-activity-status {
+            position: absolute; z-index: 31; top: 74%; left: 50%; transform: translateX(-50%);
+            padding: 5px 12px; border-radius: 999px; background: rgba(69,26,3,.74);
+            color: #fff7ed; font-size: .9rem; text-align: center; pointer-events: none;
+            max-width: 94vw; white-space: normal;
+        }
+        .cafe-pond-door {
+            position: absolute; z-index: 30; top: 38%; left: max(10px, calc(50% - 470px));
+            width: 112px; min-height: 145px; padding: 10px 6px;
+            border: 5px solid #78350f; border-radius: 42px 42px 8px 8px;
+            background: linear-gradient(90deg, #92400e, #b45309 50%, #78350f);
+            box-shadow: inset 0 0 0 4px rgba(253,230,138,.35), 0 8px 0 rgba(69,26,3,.35);
+            color: #fef3c7; font-weight: 700; font-size: 1.15rem; text-shadow: 0 2px #451a03;
+        }
+        .cafe-pond-door::before {
+            content: "🐸"; display: block; margin-bottom: 5px; font-size: 2.2rem;
+        }
+        .cafe-pond-door::after {
+            content: ""; position: absolute; right: 9px; top: 52%; width: 8px; height: 8px;
+            border-radius: 50%; background: #fde68a;
+        }
+        .park-scene {
+            position: fixed; inset: 0; z-index: 1100; display: none; overflow: hidden;
+            background: linear-gradient(#7dd3fc 0 37%, #bbf7d0 38% 69%, #86c96b 70% 100%);
+        }
+        body.park-active .park-scene { display: block; }
+        .park-scene::before {
+            content: ""; position: absolute; inset: 36% 0 0;
+            background: repeating-linear-gradient(165deg, transparent 0 42px, rgba(255,255,255,.08) 43px 46px);
+            pointer-events: none;
+        }
+        .park-header {
+            position: absolute; z-index: 60; top: 12px; left: 50%; transform: translateX(-50%);
+            padding: 7px 20px; border: 3px solid #854d0e; border-radius: 18px;
+            background: #fef3c7; color: #713f12; font-size: 1.3rem; font-weight: 700;
+            text-align: center; white-space: nowrap; box-shadow: 0 4px 0 rgba(69,26,3,.25);
+        }
+        .park-exit, .park-page-button {
+            position: absolute; z-index: 70; top: 14px; padding: 9px 15px;
+            border: 3px solid #fef3c7; border-radius: 999px;
+            background: #166534; color: white; font-weight: 700;
+        }
+        .park-exit { left: 12px; }
+        .park-page-button { right: 12px; }
+        .park-page-button.previous { right: auto; left: 130px; }
+        .park-stage { position: absolute; inset: 0; z-index: 2; overflow: hidden; }
+        .park-platform {
+            position: absolute; z-index: 3; pointer-events: none;
+            filter: drop-shadow(0 5px 2px rgba(69,26,3,.2));
+        }
+        .park-bench {
+            width: 22%; height: 62px; bottom: 20%; border: 7px solid #854d0e;
+            border-top: 15px solid #b45309; border-radius: 12px 12px 5px 5px;
+            background: repeating-linear-gradient(90deg, #a16207 0 18px, #854d0e 19px 22px);
+        }
+        .park-bench::before, .park-bench::after {
+            content: ""; position: absolute; top: 25px; bottom: -19px; width: 8px; background: #713f12;
+        }
+        .park-bench::before { left: 12%; }
+        .park-bench::after { right: 12%; }
+        .park-bench-one { left: 8%; }
+        .park-bench-two { left: 39%; width: 20%; }
+        .park-bench-three { right: 7%; width: 20%; }
+        .park-slide {
+            right: 22%; bottom: 17%; width: 95px; height: 145px;
+            border: 10px solid #2563eb; border-left-width: 20px; border-radius: 28px 20px 10px 10px;
+            background: linear-gradient(135deg, transparent 48%, #60a5fa 49% 66%, transparent 67%);
+            transform: skewY(-8deg);
+        }
+        .park-swing {
+            left: 26%; top: 23%; width: 112px; height: 170px;
+            border-top: 9px solid #854d0e;
+            background: linear-gradient(72deg, transparent 48%, #854d0e 49% 52%, transparent 53%),
+                        linear-gradient(108deg, transparent 48%, #854d0e 49% 52%, transparent 53%);
+        }
+        .park-swing::after {
+            content: ""; position: absolute; left: 33px; bottom: 10px; width: 48px; height: 9px;
+            border-radius: 5px; background: #f97316; box-shadow: 0 4px 0 #9a3412;
+        }
+        .park-balloon {
+            position: absolute; z-index: 4; right: 8%; top: 13%; width: 98px; height: 150px;
+            pointer-events: none; font-size: 5.2rem; line-height: 1;
+            filter: drop-shadow(0 5px 3px rgba(69,26,3,.22));
+        }
+        .park-balloon::after { content: "🎈"; }
+        .park-balloon::before {
+            content: "🧺"; position: absolute; top: 76px; left: 34px;
+            font-size: 1rem; line-height: 1;
+        }
+        .park-floor {
+            position: absolute; z-index: 5; left: 0; right: 0; bottom: 0; height: 12%;
+            border-top: 8px solid #65a30d;
+            background: repeating-linear-gradient(90deg, #a16207 0 30px, #854d0e 31px 34px);
+        }
+        .park-frog {
+            position: absolute; z-index: 12; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; width: 62px; height: 72px; padding: 0;
+            border: 0; background: transparent; color: #fff; touch-action: none;
+            text-shadow: 0 2px 3px rgba(0,0,0,.7); cursor: grab; will-change: left, top;
+        }
+        .park-frog.is-held { z-index: 40; cursor: grabbing; }
+        .park-frog .frog-sprite { width: 54px; height: 54px; pointer-events: none; }
+        .park-frog-name {
+            max-width: 75px; overflow: hidden; text-overflow: ellipsis;
+            font-size: .72rem; line-height: 1; white-space: nowrap;
+        }
+        .park-instructions {
+            position: absolute; z-index: 50; bottom: 3%; left: 50%; transform: translateX(-50%);
+            padding: 5px 14px; border-radius: 999px; background: rgba(20,83,45,.8);
+            color: white; text-align: center; pointer-events: none; white-space: nowrap;
+        }
         .cafe-keeper-prop {
             width: 112px; min-height: 116px; padding: 5px;
             border: 0; background: transparent; box-shadow: none; color: #fff7ed;
@@ -228,7 +362,27 @@
             .cafe-exit-board { top: 10px; left: 10px; }
             .cafe-physics-prop small { font-size: .58rem; }
             .cafe-tip-prop, .cafe-takeaway-prop { width: 88px; min-height: 82px; padding: 5px; }
+            .cafe-tip-prop, .cafe-takeaway-prop { width: 58px; min-height: 58px; padding: 0; }
+            .cafe-tip-jar-art { width: 47px; height: 54px; }
+            .cafe-takeaway-art { width: 42px; height: 51px; }
+            .cafe-coin { width: 42px; height: 42px; min-height: 42px; }
             .cafe-keeper-prop { width: 90px; min-height: 100px; }
+            .cafe-pond-door { left: 2%; top: 45%; width: 82px; min-height: 112px; font-size: .95rem; }
+            .cafe-pond-door::before { font-size: 1.7rem; }
+            .cafe-activity-status { top: 70%; max-width: 94vw; font-size: .75rem; }
+            .park-header { top: 60px; font-size: 1rem; }
+            .park-exit, .park-page-button { top: 10px; padding: 7px 10px; font-size: .85rem; }
+            .park-page-button.previous { left: 105px; }
+            .park-bench { width: 25%; height: 45px; bottom: 18%; }
+            .park-bench-two { left: 37%; width: 24%; }
+            .park-bench-three { right: 3%; width: 23%; }
+            .park-slide { right: 18%; bottom: 16%; transform: scale(.75) skewY(-8deg); transform-origin: bottom right; }
+            .park-swing { left: 25%; top: 27%; transform: scale(.75); transform-origin: top left; }
+            .park-balloon { right: 3%; top: 20%; font-size: 3.8rem; }
+            .park-frog { width: 50px; height: 58px; }
+            .park-frog .frog-sprite { width: 44px; height: 44px; }
+            .park-frog-name { font-size: .6rem; }
+            .park-instructions { bottom: 1%; font-size: .75rem; }
         }
         .cafe-lantern-glow {
             position: absolute; width: 18px; height: 18px; border-radius: 50%;
@@ -551,6 +705,7 @@
 <div id="cafe-scene" aria-label="Pond Cafe location">
     <div id="cafe-layer" class="absolute inset-0 pointer-events-none z-[5]"></div>
     <button class="cafe-exit-board" onclick="toggleCafe(false)">← Back to Pond</button>
+    <button id="cafe-pond-door" class="cafe-pond-door" onclick="openFrogPond()">Frog Pond</button>
     <div class="cafe-building">
         <div class="cafe-roof"></div>
         <div class="cafe-sign">☕ Pond Cafe</div>
@@ -561,14 +716,13 @@
         </div>
     </div>
     <div id="cafe-physics-layer" aria-label="Drag the cafe objects around">
-        <button type="button" id="cafe-tip-button" class="cafe-physics-prop cafe-tip-prop" onclick="handleCafePhysicalClick(event, 'tips')" aria-label="Tip jar. Drag or flick it to collect tips.">
+        <button type="button" id="cafe-tip-button" class="cafe-physics-prop cafe-tip-prop" aria-label="Glass tip jar. Drop a coin into its opening to collect tips.">
             <span class="cafe-tip-jar-art" aria-hidden="true"></span>
-            <span>Tip Jar</span><small id="cafe-tip-status">Ready · tap or flick</small>
         </button>
-        <button type="button" id="cafe-takeaway-button" class="cafe-physics-prop cafe-takeaway-prop" onclick="handleCafePhysicalClick(event, 'takeaway')" aria-label="Takeaway cup. Drag it around, or tap to purchase a five-minute boost.">
-            <span class="cafe-takeaway-art" aria-hidden="true">🥤</span>
-            <span>Takeaway</span><small id="cafe-takeaway-status">8,000 · 2× for 5 min</small>
+        <button type="button" id="cafe-takeaway-button" class="cafe-physics-prop cafe-takeaway-prop" aria-label="Takeaway cup. Drop a coin into the opening to buy a five-minute boost.">
+            <span class="cafe-takeaway-art" aria-hidden="true"></span>
         </button>
+        <button type="button" id="cafe-coin" class="cafe-physics-prop cafe-coin" aria-label="Ribbit coin. Drag it into the jar or takeaway cup.">🐸</button>
         <button type="button" id="cafe-keeper-prop" class="cafe-physics-prop cafe-keeper-prop" onclick="handleCafePhysicalClick(event, 'keeper')" aria-label="Cafe keeper. Drag to move the frog.">
             <span id="cafe-keeper-avatar" class="cafe-keeper-avatar" aria-hidden="true"></span>
             <small>Barista Bean</small>
@@ -583,6 +737,29 @@
         <strong>🐸 Cafe Frog Shop</strong>
         <span>Browse and adopt cafe-exclusive frogs</span>
     </button>
+    <div class="cafe-activity-status">
+        <span>Drop a coin into the jar for tips or the cup for a boost</span><br>
+        <span id="cafe-activity-status" aria-live="polite"></span>
+    </div>
+</div>
+
+<!-- FROG POND GARDEN -->
+<div id="frog-pond-scene" class="park-scene" aria-label="Frog Pond garden">
+    <button class="park-exit" onclick="closeFrogPond()">← Cafe</button>
+    <button id="park-previous" class="park-page-button previous" onclick="changeFrogPondPage(-1)">← Page</button>
+    <div id="park-page-label" class="park-header">Frog Pond · Page 1</div>
+    <button id="park-next" class="park-page-button" onclick="changeFrogPondPage(1)">Page →</button>
+    <div id="park-stage" class="park-stage">
+        <div class="park-platform park-bench park-bench-one"></div>
+        <div class="park-platform park-bench park-bench-two"></div>
+        <div class="park-platform park-bench park-bench-three"></div>
+        <div class="park-platform park-swing"></div>
+        <div class="park-platform park-slide"></div>
+        <div class="park-balloon" aria-label="Hot air balloon"></div>
+        <div class="park-floor"></div>
+        <div id="park-frog-layer"></div>
+    </div>
+    <div class="park-instructions">Pick up your frogs and place them on benches, swings, or the slide!</div>
 </div>
 
 <!-- CAFE FROG SHOP -->
@@ -1046,6 +1223,7 @@
         wardrobeFrogId: null,
         movingDecorId: null,
         cafeMode: false,
+        parkMode: false,
         cafeTreatUntil: 0,
         cafeTipReadyAt: 0,
         cafeTreatActive: false,
@@ -1061,8 +1239,13 @@
     const CAFE_TAKEAWAY_COST = 8_000;
     const CAFE_TAKEAWAY_DURATION_MS = 5 * 60_000;
     const cafePhysicsProps = new Map();
+    const parkPhysicsProps = new Map();
+    const parkFrogPositions = new Map();
+    let parkPage = 0;
     let cafePhysicsFrame = 0;
     let cafePhysicsLastFrame = 0;
+    let parkPhysicsFrame = 0;
+    let parkPhysicsLastFrame = 0;
 
     function getSpeciesOrnamentsSvg(type) {
         const index = FROG_SIGNATURE_INDEX.get(type.id) ?? 0;
@@ -1354,32 +1537,32 @@
     function updateCafeCounterActivities() {
         const now = Date.now();
         const tipButton = document.getElementById('cafe-tip-button');
-        const tipStatus = document.getElementById('cafe-tip-status');
         const tipSeconds = Math.ceil(Math.max(0, state.cafeTipReadyAt - now) / 1000);
         if (tipButton) {
             const unavailable = !state.cafeMode || tipSeconds > 0;
             tipButton.setAttribute('aria-disabled', String(unavailable));
             tipButton.classList.toggle('is-unavailable', unavailable);
         }
-        if (tipStatus) tipStatus.innerText = tipSeconds > 0 ? `Next tip in ${tipSeconds}s` : 'Ready · tap or flick';
 
         const takeawayButton = document.getElementById('cafe-takeaway-button');
-        const takeawayStatus = document.getElementById('cafe-takeaway-status');
         const treatSeconds = Math.ceil(Math.max(0, state.cafeTreatUntil - now) / 1000);
         if (takeawayButton) {
             const unavailable = !state.cafeMode || treatSeconds > 0 || state.ribbits < CAFE_TAKEAWAY_COST;
             takeawayButton.setAttribute('aria-disabled', String(unavailable));
             takeawayButton.classList.toggle('is-unavailable', unavailable);
         }
-        if (takeawayStatus) {
-            takeawayStatus.innerText = treatSeconds > 0
-                ? `Boost active · ${Math.floor(treatSeconds / 60)}:${String(treatSeconds % 60).padStart(2, '0')}`
-                : `${CAFE_TAKEAWAY_COST.toLocaleString()} · 2× for 5 min`;
+        const status = document.getElementById('cafe-activity-status');
+        if (status) {
+            const tipLabel = tipSeconds > 0 ? `Tips in ${tipSeconds}s` : 'Tips ready';
+            const drinkLabel = treatSeconds > 0
+                ? `Boost ${Math.floor(treatSeconds / 60)}:${String(treatSeconds % 60).padStart(2, '0')}`
+                : `${CAFE_TAKEAWAY_COST.toLocaleString()} Ribbits · 2× for 5 min`;
+            status.innerText = `${tipLabel} · Drink: ${drinkLabel}`;
         }
     }
 
     function claimCafeTips() {
-        if (!state.cafeMode || Date.now() < state.cafeTipReadyAt) return;
+        if (!state.cafeMode || Date.now() < state.cafeTipReadyAt) return false;
         const cafeFriends = state.myFrogs.filter(frog => {
             const type = ALL_FROG_TYPES.find(candidate => candidate.id === frog.typeId);
             return type && type.isCafeExclusive;
@@ -1387,14 +1570,16 @@
         state.cafeTipReadyAt = Date.now() + CAFE_TIP_COOLDOWN_MS;
         const reward = gainRibbits((250 + cafeFriends * 150) * state.cafeMult);
         showToast(`🫙 The cafe regulars left you ${Math.floor(reward).toLocaleString()} Ribbits!`);
+        return true;
     }
 
     function orderCafeTakeaway() {
-        if (!state.cafeMode || state.cafeTreatUntil > Date.now() || state.ribbits < CAFE_TAKEAWAY_COST) return;
+        if (!state.cafeMode || state.cafeTreatUntil > Date.now() || state.ribbits < CAFE_TAKEAWAY_COST) return false;
         state.ribbits -= CAFE_TAKEAWAY_COST;
         state.cafeTreatUntil = Date.now() + CAFE_TAKEAWAY_DURATION_MS;
         updateUI();
         showToast('🥤 Takeaway ordered! Earn 2× Ribbits for 5 minutes.');
+        return true;
     }
 
     function buyCafeFrog(typeId) {
@@ -2448,6 +2633,8 @@
 
     function toggleCafe(active) {
         state.cafeMode = active;
+        state.parkMode = false;
+        document.body.classList.remove('park-active');
         document.body.classList.toggle('cafe-active', active);
         const shopModal = document.getElementById('cafe-shop-modal');
         if (active) {
@@ -2458,6 +2645,7 @@
             setupCafePhysics();
         } else {
             stopCafePhysics();
+            stopParkPhysics();
             if (shopModal) shopModal.style.display = 'none';
             const expeditionsModal = document.getElementById('expeditions-modal');
             if (expeditionsModal) expeditionsModal.style.display = 'none';
@@ -2485,9 +2673,10 @@
 
         cafePhysicsProps.clear();
         [
-            { id: 'cafe-tip-button', barPosition: 0.18 },
-            { id: 'cafe-keeper-prop', barPosition: 0.5 },
-            { id: 'cafe-takeaway-button', barPosition: 0.82 }
+            { id: 'cafe-tip-button', barPosition: 0.12 },
+            { id: 'cafe-coin', barPosition: 0.37 },
+            { id: 'cafe-keeper-prop', barPosition: 0.63 },
+            { id: 'cafe-takeaway-button', barPosition: 0.88 }
         ].forEach(({ id, barPosition }) => {
             const element = document.getElementById(id);
             if (!element) return;
@@ -2501,6 +2690,8 @@
                 pointerId: null, offsetX: 0, offsetY: 0,
                 startX: 0, startY: 0, lastX: 0, lastY: 0, lastTime: 0
             };
+            prop.homeX = prop.x;
+            prop.homeY = prop.y;
             cafePhysicsProps.set(id, prop);
             element.style.left = `${prop.x}px`;
             element.style.top = `${prop.y}px`;
@@ -2573,10 +2764,53 @@
         prop.pointerId = null;
         prop.element.classList.remove('is-held');
         prop.element.dataset.suppressClickUntil = prop.moved ? String(Date.now() + 350) : '0';
-        if (allowFlick && prop.element.id === 'cafe-tip-button' && prop.moved && Math.hypot(prop.vx, prop.vy) > 500) {
-            claimCafeTips();
-        }
+        if (allowFlick && prop.element.id === 'cafe-coin' && prop.moved) tryCafeCoinDeposit(prop);
         requestCafePhysicsFrame();
+    }
+
+    function tryCafeCoinDeposit(coin) {
+        const scene = document.getElementById('cafe-scene');
+        if (!scene || !state.cafeMode) return;
+        const coinCenterX = coin.x + coin.width / 2;
+        const coinCenterY = coin.y + coin.height / 2;
+        const targets = [
+            { id: 'cafe-tip-button', action: 'tips', label: 'tip jar' },
+            { id: 'cafe-takeaway-button', action: 'takeaway', label: 'takeaway cup' }
+        ];
+        const target = targets.find(({ id }) => {
+            const element = document.getElementById(id);
+            if (!element) return false;
+            const sceneRect = scene.getBoundingClientRect();
+            const rect = element.getBoundingClientRect();
+            const left = rect.left - sceneRect.left;
+            const top = rect.top - sceneRect.top;
+            return coinCenterX >= left + rect.width * 0.2 &&
+                coinCenterX <= left + rect.width * 0.8 &&
+                coinCenterY >= top - coin.height * 0.3 &&
+                coinCenterY <= top + rect.height * 0.38;
+        });
+        if (!target) return;
+
+        const accepted = target.action === 'tips' ? claimCafeTips() : orderCafeTakeaway();
+        if (!accepted) {
+            showToast(target.action === 'tips'
+                ? 'The tip jar is resting for a moment.'
+                : 'The takeaway needs 8,000 Ribbits and must be ready.');
+            return;
+        }
+
+        coin.resting = true;
+        coin.vx = 0;
+        coin.vy = 0;
+        coin.element.style.opacity = '0';
+        setTimeout(() => {
+            if (!state.cafeMode || !cafePhysicsProps.has('cafe-coin')) return;
+            coin.x = coin.homeX;
+            coin.y = coin.homeY;
+            coin.element.style.left = `${coin.x}px`;
+            coin.element.style.top = `${coin.y}px`;
+            coin.element.style.opacity = '';
+        }, 320);
     }
 
     function handleCafePhysicalClick(event, action) {
@@ -2630,6 +2864,10 @@
                 prop.x = sceneRect.width - prop.width;
                 prop.vx = -Math.abs(prop.vx) * 0.55;
             }
+            if (prop.y < 0) {
+                prop.y = 0;
+                prop.vy = Math.abs(prop.vy) * 0.45;
+            }
 
             const overlapsBar = prop.x + prop.width > barLeft && prop.x < barRight;
             if (overlapsBar && previousBottom <= barY && prop.y + prop.height >= barY) {
@@ -2668,7 +2906,255 @@
         if (cafePhysicsFrame) cancelAnimationFrame(cafePhysicsFrame);
         cafePhysicsFrame = 0;
         cafePhysicsLastFrame = 0;
+        cafePhysicsProps.forEach(prop => { prop.element.style.opacity = ''; });
         cafePhysicsProps.clear();
+    }
+
+    function openFrogPond() {
+        if (!state.cafeMode) return;
+        const shopModal = document.getElementById('cafe-shop-modal');
+        const expeditionsModal = document.getElementById('expeditions-modal');
+        if (shopModal) shopModal.style.display = 'none';
+        if (expeditionsModal) expeditionsModal.style.display = 'none';
+        stopCafePhysics();
+        state.parkMode = true;
+        document.body.classList.remove('cafe-active');
+        document.body.classList.add('park-active');
+        parkPage = 0;
+        renderFrogPondPage();
+    }
+
+    function closeFrogPond() {
+        if (!state.parkMode) return;
+        stopParkPhysics();
+        state.parkMode = false;
+        document.body.classList.remove('park-active');
+        if (state.cafeMode) {
+            document.body.classList.add('cafe-active');
+            setupCafePhysics();
+        }
+        updateUI();
+    }
+
+    function changeFrogPondPage(direction) {
+        const pageCount = Math.max(1, Math.ceil(state.myFrogs.length / 20));
+        parkPage = Math.max(0, Math.min(pageCount - 1, parkPage + direction));
+        renderFrogPondPage();
+    }
+
+    function renderFrogPondPage() {
+        const stage = document.getElementById('park-stage');
+        const layer = document.getElementById('park-frog-layer');
+        if (!stage || !layer) return;
+        stopParkPhysics();
+        layer.innerHTML = '';
+        const pageCount = Math.max(1, Math.ceil(state.myFrogs.length / 20));
+        parkPage = Math.min(parkPage, pageCount - 1);
+        const label = document.getElementById('park-page-label');
+        const previous = document.getElementById('park-previous');
+        const next = document.getElementById('park-next');
+        if (label) label.innerText = `Frog Pond · Page ${parkPage + 1} of ${pageCount}`;
+        if (previous) previous.disabled = parkPage === 0;
+        if (next) next.disabled = parkPage >= pageCount - 1;
+        if (previous) previous.style.opacity = parkPage === 0 ? '.45' : '1';
+        if (next) next.style.opacity = parkPage >= pageCount - 1 ? '.45' : '1';
+
+        const frogs = state.myFrogs.slice(parkPage * 20, parkPage * 20 + 20);
+        if (!frogs.length) {
+            const welcome = document.createElement('div');
+            welcome.style.cssText = 'position:absolute;left:50%;top:53%;transform:translate(-50%,-50%);padding:18px 26px;border:4px solid #854d0e;border-radius:20px;background:#fef3c7;color:#713f12;font-size:1.3rem;font-weight:700;text-align:center;';
+            welcome.textContent = 'Your garden is waiting for its first frog friends!';
+            layer.appendChild(welcome);
+            return;
+        }
+
+        const bounds = stage.getBoundingClientRect();
+        const columns = bounds.width < 620 ? 4 : 5;
+        frogs.forEach((frog, index) => {
+            const type = ALL_FROG_TYPES.find(candidate => candidate.id === frog.typeId) || ALL_FROG_TYPES[0];
+            const element = document.createElement('button');
+            element.type = 'button';
+            element.className = 'park-frog';
+            element.dataset.frogId = String(frog.id);
+            element.setAttribute('aria-label', `Pick up ${frog.name || type.species}`);
+            element.title = frog.name || type.species;
+            const sprite = document.createElement('span');
+            sprite.className = `frog-sprite ${type.effectClass || ''}`;
+            sprite.innerHTML = getFrogSVG(type, frog.outfitId || 'none', frog.isZelda);
+            const name = document.createElement('span');
+            name.className = 'park-frog-name';
+            name.textContent = frog.name || type.species;
+            element.append(sprite, name);
+
+            const saved = parkFrogPositions.get(frog.id);
+            const row = Math.floor(index / columns);
+            const column = index % columns;
+            const initialX = 12 + column * Math.max(1, (bounds.width - 74) / (columns - 1));
+            const initialY = bounds.height * 0.5 + row * Math.min(48, bounds.height * 0.068);
+            const width = bounds.width < 700 ? 50 : 62;
+            const height = bounds.width < 700 ? 58 : 72;
+            const prop = {
+                id: frog.id, element, width, height,
+                x: Math.max(0, Math.min(bounds.width - width, saved ? saved.x : initialX)),
+                y: Math.max(0, Math.min(bounds.height - height, saved ? saved.y : initialY)),
+                vx: 0, vy: 0, dragging: false, resting: false,
+                pointerId: null, offsetX: 0, offsetY: 0,
+                lastX: 0, lastY: 0, lastTime: 0
+            };
+            element.style.left = `${prop.x}px`;
+            element.style.top = `${prop.y}px`;
+            element.addEventListener('pointerdown', startParkFrogDrag);
+            element.addEventListener('pointermove', moveParkFrog);
+            element.addEventListener('pointerup', endParkFrogDrag);
+            element.addEventListener('pointercancel', cancelParkFrogDrag);
+            layer.appendChild(element);
+            parkPhysicsProps.set(frog.id, prop);
+            parkFrogPositions.set(frog.id, { x: prop.x, y: prop.y });
+        });
+        requestParkPhysicsFrame();
+    }
+
+    function startParkFrogDrag(event) {
+        if (!state.parkMode || (event.pointerType === 'mouse' && event.button !== 0)) return;
+        const prop = parkPhysicsProps.get(Number(event.currentTarget.dataset.frogId)) ||
+            [...parkPhysicsProps.values()].find(candidate => candidate.element === event.currentTarget);
+        if (!prop) return;
+        const bounds = document.getElementById('park-stage').getBoundingClientRect();
+        prop.dragging = true;
+        prop.resting = false;
+        prop.pointerId = event.pointerId;
+        prop.offsetX = event.clientX - bounds.left - prop.x;
+        prop.offsetY = event.clientY - bounds.top - prop.y;
+        prop.lastX = event.clientX;
+        prop.lastY = event.clientY;
+        prop.lastTime = event.timeStamp;
+        prop.vx = 0;
+        prop.vy = 0;
+        event.currentTarget.classList.add('is-held');
+        event.currentTarget.setPointerCapture(event.pointerId);
+        requestParkPhysicsFrame();
+    }
+
+    function moveParkFrog(event) {
+        const prop = [...parkPhysicsProps.values()].find(candidate => candidate.element === event.currentTarget);
+        if (!prop || !prop.dragging || prop.pointerId !== event.pointerId) return;
+        const bounds = document.getElementById('park-stage').getBoundingClientRect();
+        const elapsed = Math.max(8, event.timeStamp - prop.lastTime);
+        prop.vx = Math.max(-1200, Math.min(1200, (event.clientX - prop.lastX) / elapsed * 1000));
+        prop.vy = Math.max(-1200, Math.min(1200, (event.clientY - prop.lastY) / elapsed * 1000));
+        prop.lastX = event.clientX;
+        prop.lastY = event.clientY;
+        prop.lastTime = event.timeStamp;
+        prop.x = Math.max(0, Math.min(bounds.width - prop.width, event.clientX - bounds.left - prop.offsetX));
+        prop.y = Math.max(0, Math.min(bounds.height - prop.height, event.clientY - bounds.top - prop.offsetY));
+        prop.element.style.left = `${prop.x}px`;
+        prop.element.style.top = `${prop.y}px`;
+        parkFrogPositions.set(prop.id, { x: prop.x, y: prop.y });
+        event.preventDefault();
+    }
+
+    function endParkFrogDrag(event) {
+        finishParkFrogDrag(event, true);
+    }
+
+    function cancelParkFrogDrag(event) {
+        finishParkFrogDrag(event, false);
+    }
+
+    function finishParkFrogDrag(event, allowFlick) {
+        const prop = [...parkPhysicsProps.values()].find(candidate => candidate.element === event.currentTarget);
+        if (!prop || !prop.dragging || prop.pointerId !== event.pointerId) return;
+        prop.dragging = false;
+        prop.pointerId = null;
+        prop.element.classList.remove('is-held');
+        if (!allowFlick) {
+            prop.vx = 0;
+            prop.vy = 0;
+        }
+        requestParkPhysicsFrame();
+    }
+
+    function requestParkPhysicsFrame() {
+        if (state.parkMode && !parkPhysicsFrame) parkPhysicsFrame = requestAnimationFrame(updateParkPhysics);
+    }
+
+    function updateParkPhysics(timestamp) {
+        parkPhysicsFrame = 0;
+        if (!state.parkMode) return;
+        const stage = document.getElementById('park-stage');
+        if (!stage) return;
+        const bounds = stage.getBoundingClientRect();
+        const delta = parkPhysicsLastFrame ? Math.min((timestamp - parkPhysicsLastFrame) / 1000, 0.04) : 1 / 60;
+        const floorTop = bounds.height * 0.88;
+        const platforms = [...stage.querySelectorAll('.park-platform')].map(element => {
+            const rect = element.getBoundingClientRect();
+            return {
+                left: rect.left - bounds.left,
+                right: rect.right - bounds.left,
+                top: rect.top - bounds.top + (element.classList.contains('park-swing') ? rect.height * 0.86 : 0),
+                inset: element.classList.contains('park-swing') ? rect.width * 0.27 : 0
+            };
+        });
+        let moving = false;
+        parkPhysicsLastFrame = timestamp;
+
+        parkPhysicsProps.forEach(prop => {
+            if (prop.dragging) {
+                moving = true;
+                return;
+            }
+            if (prop.resting) return;
+            const previousBottom = prop.y + prop.height;
+            prop.vy += 1350 * delta;
+            prop.x += prop.vx * delta;
+            prop.y += prop.vy * delta;
+            if (prop.x < 0) {
+                prop.x = 0;
+                prop.vx = Math.abs(prop.vx) * 0.42;
+            } else if (prop.x + prop.width > bounds.width) {
+                prop.x = bounds.width - prop.width;
+                prop.vx = -Math.abs(prop.vx) * 0.42;
+            }
+            if (prop.y < 0) {
+                prop.y = 0;
+                prop.vy = Math.abs(prop.vy) * 0.35;
+            }
+
+            let landingY = floorTop;
+            const overlapsPlatform = platforms.find(platform =>
+                prop.x + prop.width * 0.78 > platform.left + platform.inset &&
+                prop.x + prop.width * 0.22 < platform.right - platform.inset &&
+                previousBottom <= platform.top + 10 &&
+                prop.y + prop.height >= platform.top
+            );
+            if (overlapsPlatform) landingY = Math.min(landingY, overlapsPlatform.top);
+            if (prop.y + prop.height >= landingY) {
+                prop.y = landingY - prop.height;
+                prop.vy = Math.abs(prop.vy) * 0.22;
+                prop.vx *= 0.78;
+                if (prop.vy < 55 && Math.abs(prop.vx) < 12) {
+                    prop.vy = 0;
+                    prop.vx = 0;
+                    prop.resting = true;
+                }
+            }
+            if (!prop.resting) {
+                prop.vx *= Math.pow(0.985, delta * 60);
+                if (Math.abs(prop.vx) < 4) prop.vx = 0;
+                moving ||= Math.abs(prop.vx) > 4 || Math.abs(prop.vy) > 4;
+            }
+            prop.element.style.left = `${prop.x}px`;
+            prop.element.style.top = `${prop.y}px`;
+            parkFrogPositions.set(prop.id, { x: prop.x, y: prop.y });
+        });
+        if (moving) requestParkPhysicsFrame();
+    }
+
+    function stopParkPhysics() {
+        if (parkPhysicsFrame) cancelAnimationFrame(parkPhysicsFrame);
+        parkPhysicsFrame = 0;
+        parkPhysicsLastFrame = 0;
+        parkPhysicsProps.clear();
     }
 
     function spawnCafeLights() {
