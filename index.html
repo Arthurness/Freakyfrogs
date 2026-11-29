@@ -89,6 +89,45 @@
         .moonwell-stone { font-size: 2.2rem; line-height: 1; }
         .moonwell-prop small { font-size: .62rem; color: #e9d5ff; }
         @keyframes moonwell-glow { to { filter: brightness(1.2) drop-shadow(0 0 10px #c084fc); } }
+        #pond-reward-layer { position: absolute; inset: 0; z-index: 48; pointer-events: none; overflow: hidden; }
+        .pond-treasure-bubble {
+            position: absolute; width: 68px; height: 68px; padding: 0; display: grid; place-items: center;
+            border: 2px solid rgba(255,255,255,.82); border-radius: 50%;
+            background: radial-gradient(circle at 35% 28%, #fff 0 5%, #bae6fd 9%, #38bdf8 56%, #0369a1 100%);
+            color: white; font-size: 2rem; cursor: pointer; pointer-events: auto; touch-action: manipulation;
+            box-shadow: inset 0 4px 8px rgba(255,255,255,.6), 0 0 22px rgba(56,189,248,.65);
+            animation: pond-bubble-float 1.4s ease-in-out infinite alternate;
+        }
+        .pond-treasure-bubble::after { content: "🌿"; position: absolute; right: -5px; bottom: -5px; font-size: 1.1rem; }
+        .pond-treasure-bubble:active { scale: .8; }
+        @keyframes pond-bubble-float { to { translate: 0 -12px; scale: 1.08; } }
+        .expedition-encounter {
+            padding: 12px; border: 1px solid rgba(253,224,71,.34); border-radius: 16px;
+            background: linear-gradient(130deg, rgba(6,78,59,.78), rgba(30,58,50,.72));
+        }
+        .expedition-route-track { display: flex; align-items: center; gap: 5px; }
+        .expedition-route-node {
+            width: 26px; height: 26px; display: grid; place-items: center;
+            border: 2px solid rgba(255,255,255,.3); border-radius: 50%;
+            background: rgba(15,23,42,.35); color: rgba(255,255,255,.6); font-size: .75rem;
+        }
+        .expedition-route-node.is-passed { border-color: #86efac; background: #166534; color: white; }
+        .expedition-route-node.is-current { border-color: #fde047; background: #ca8a04; color: white; box-shadow: 0 0 12px #fde047; }
+        .expedition-route-line { height: 3px; flex: 1; background: rgba(255,255,255,.24); }
+        .expedition-choice {
+            min-height: 78px; padding: 10px; border: 1px solid rgba(255,255,255,.2); border-radius: 13px;
+            background: rgba(255,255,255,.08); color: white; text-align: left;
+            transition: transform .14s, background .14s, border-color .14s;
+        }
+        .expedition-choice:hover { transform: translateY(-2px); background: rgba(255,255,255,.16); border-color: #fde047; }
+        .expedition-choice:active { transform: translateY(1px) scale(.98); }
+        .expedition-choice strong, .expedition-choice span { display: block; }
+        .expedition-choice span { margin-top: 4px; color: #fde68a; font-size: .7rem; }
+        .expedition-choice.is-safe { border-left: 4px solid #86efac; }
+        .expedition-choice.is-skill { border-left: 4px solid #7dd3fc; }
+        .expedition-choice.is-risky { border-left: 4px solid #fb7185; }
+        .expedition-pack-button { padding: 7px 10px; border: 1px solid #bef264; border-radius: 10px; background: #365314; color: #ecfccb; font-size: .75rem; font-weight: 800; }
+        .expedition-pack-button:disabled { opacity: .42; cursor: not-allowed; }
         .rarity-forge-card {
             display: flex; align-items: center; gap: 12px; padding: 12px;
             border: 1px solid rgba(216,180,254,.35); border-radius: 18px;
@@ -743,6 +782,10 @@
         .cafe-exit-board:hover { background: #92400e; }
         .cafe-exit-board:active { transform: translateY(2px) scale(.97); filter: brightness(1.15); }
         @media (max-width: 700px) {
+            .pond-treasure-bubble { width: 72px; height: 72px; }
+            .expedition-choice { min-height: 72px; padding: 8px; }
+            .expedition-choice strong { font-size: .75rem; }
+            .expedition-choice span { font-size: .62rem; }
             .moonwell-prop { right: 2%; bottom: 27%; width: 72px; min-height: 88px; padding: 4px; border-width: 3px; }
             .moonwell-stone { font-size: 1.65rem; }
             .moonwell-prop small { font-size: .5rem; }
@@ -1003,6 +1046,7 @@
     <div id="botanical-layer"></div>
     <div id="spirit-layer"></div>
     <div id="rift-layer" aria-label="Tap the falling star motes to collect star shards"></div>
+    <div id="pond-reward-layer" aria-label="Tap popped pond bubbles to collect trail snacks"></div>
     <button id="moonwell-prop" class="moonwell-prop" type="button" onclick="event.stopPropagation(); openMoonwell()" aria-label="Moonwell rarity forge">
         <span class="moonwell-stone" aria-hidden="true">🌙</span>
         <span>MOONWELL</span>
@@ -1050,6 +1094,7 @@
                     <span id="weather-icon">☀️</span>
                     <span id="theme-badge" class="badge-unlocked hidden">Greenhouse</span>
                     <span id="pond-event-badge" class="pond-event-badge hidden"></span>
+                    <span id="pond-combo-badge" class="pond-event-badge">🌿 Pond calm · tap to play</span>
                 </div>
                 <div id="evo-desc" class="text-xs opacity-75 max-w-xs italic leading-tight mt-1">A quiet, humble beginning.</div>
             </div>
@@ -1136,7 +1181,7 @@
             </h2>
             <button onclick="closeExpeditionsModal()" class="text-3xl opacity-60 hover:opacity-100 cursor-pointer">&times;</button>
         </div>
-        <p class="text-xs text-yellow-200 mb-4">Send your frog friends out into the mystic forest and misty streams on active expeditions to forage for rare treasures, ancient seeds, and permanent multiplier boosts!</p>
+        <p class="text-xs text-yellow-200 mb-4">No more waiting on timers. Pick a frog, read the encounter, and choose how to tackle each of four trail stages. Scout safely, use your frog's specialty, or risk it all for a huge haul. Trail snacks from pond bubbles can save a run.</p>
         
         <div id="expeditions-list" class="space-y-3 max-h-[380px] overflow-y-auto pr-1"></div>
 
@@ -1726,12 +1771,16 @@
         starfallUntil: 0,
         starfallNextAt: 0,
         starfallMotesRemaining: 0,
+        pondCombo: 0,
+        pondComboUntil: 0,
+        pondComboBest: 0,
+        trailSnacks: 0,
         gardenGlowReadyAt: 0,
         gardenGlowCollected: 0,
         expeditions: [
-            { id: 'exp_misty_woods', title: 'Misty Woods Foraging', desc: 'Send a frog to search ancient pine needles for hidden Ribbits and seeds.', durationSec: 30, rewardRibbits: 1200, rewardMultBonus: 0.1, activeFrogId: null, startTime: 0 },
-            { id: 'exp_crystal_springs', title: 'Crystal Springs Dive', desc: 'Dive deep into crystal eddies for legendary crystal shards.', durationSec: 90, rewardRibbits: 8500, rewardMultBonus: 0.3, activeFrogId: null, startTime: 0 },
-            { id: 'exp_celestial_glade', title: 'Celestial Glade Stargaze', desc: 'Journey to the cosmic plateau for cosmic energy surges.', durationSec: 300, rewardRibbits: 45000, rewardMultBonus: 0.8, activeFrogId: null, startTime: 0 }
+            { id: 'exp_misty_woods', title: 'Misty Woods Run', desc: 'Thread through whispering roots, sleepy owls, and a hidden moonlit cache.', affinity: 'idle', stages: 4, rewardRibbits: 1200, rewardMultBonus: 0.1, rewardStarShards: 1, activeFrogId: null, startTime: 0 },
+            { id: 'exp_crystal_springs', title: 'Crystal Springs Dive', desc: 'Dive the current, outsmart a curious otter, and reach a sunken shrine.', affinity: 'rain', stages: 4, rewardRibbits: 8500, rewardMultBonus: 0.3, rewardStarShards: 2, activeFrogId: null, startTime: 0 },
+            { id: 'exp_celestial_glade', title: 'Celestial Glade Rally', desc: 'Hop between drifting islands and race the falling stars to a cosmic cache.', affinity: 'snow', stages: 4, rewardRibbits: 45000, rewardMultBonus: 0.8, rewardStarShards: 4, activeFrogId: null, startTime: 0 }
         ]
     };
 
@@ -1743,6 +1792,11 @@
     const STARFALL_MOTE_COUNT = 5;
     const STARFALL_DURATION_MS = 35_000;
     const STARFALL_INTERVAL_MS = 180_000;
+    const EXPEDITION_APPROACHES = [
+        { id: 'scout', title: 'Scout the safe route', payout: 0.75, baseChance: 0.88, shardChance: 0.18, style: 'is-safe', hint: 'Safest · smaller haul' },
+        { id: 'specialty', title: 'Use your frog’s specialty', payout: 1.15, baseChance: 0.70, shardChance: 0.42, style: 'is-skill', hint: 'Affinity can turn the odds' },
+        { id: 'bold', title: 'Make a bold leap', payout: 1.8, baseChance: 0.53, shardChance: 0.72, style: 'is-risky', hint: 'Risky · biggest haul' }
+    ];
     const CAFE_TIP_COOLDOWN_MS = 60_000;
     const CAFE_TAKEAWAY_COST = 8_000;
     const CAFE_TAKEAWAY_DURATION_MS = 5 * 60_000;
@@ -2290,6 +2344,10 @@
             else showToast(`💛 ${message}`);
         } else if (source === 'park') {
             showParkActivity(`${frog.name || 'Your frog'} is happy you stopped to play! Bond ${frog.bondXp}/${getFrogBondRequirement(frog.bondLevel)}.`);
+        } else if (source === 'expedition') {
+            showToast(`💛 ${frog.name || 'Your frog'} made a new friend on the trail!`);
+        } else if (source === 'pond') {
+            showToast(`💛 ${frog.name || 'Your frog'} noticed you at the pond!`);
         } else {
             showToast(`💛 ${frog.name || 'Your frog'} loved the lily tart!`);
         }
@@ -2545,88 +2603,274 @@
     function renderExpeditionsList() {
         const listEl = document.getElementById('expeditions-list');
         if (!listEl) return;
-        listEl.innerHTML = '';
-
-        const now = Date.now();
-
+        listEl.replaceChildren();
         state.expeditions.forEach(ex => {
-            const active = ex.activeFrogId !== null;
-            let elapsed = active ? Math.floor((now - ex.startTime) / 1000) : 0;
-            const finished = active && elapsed >= ex.durationSec;
-            const pct = active ? Math.min(100, (elapsed / ex.durationSec) * 100) : 0;
-
-            const frog = active ? state.myFrogs.find(f => f.id === ex.activeFrogId) : null;
-            const frogType = frog ? ALL_FROG_TYPES.find(t => t.id === frog.typeId) : null;
-
+            const active = ex.activeFrogId !== null && ex.activeFrogId !== undefined;
             const item = document.createElement('div');
-            item.className = "bg-white/10 rounded-2xl p-4 border border-white/20 flex flex-col gap-3";
-            
-            let actionHtml = '';
-            if (!active) {
-                const idleFrogs = state.myFrogs.filter(f => f.padIndex !== -1 && !state.expeditions.some(e => e.activeFrogId === f.id));
-                if (idleFrogs.length === 0) {
-                    actionHtml = `<div class="text-xs text-yellow-300 font-bold">Place frog friends on lily pads first to send them on expeditions!</div>`;
-                } else {
-                    let options = idleFrogs.map(f => {
-                        const t = ALL_FROG_TYPES.find(tp => tp.id === f.typeId);
-                        return `<option value="${f.id}">${f.name} (${t ? t.species : 'Frog'})</option>`;
-                    }).join('');
-                    actionHtml = `
-                        <div class="flex gap-2 items-center">
-                            <select id="select-frog-${ex.id}" class="bg-black/40 border border-white/30 rounded-xl px-3 py-2 text-xs text-white font-bold outline-none flex-1">
-                                ${options}
-                            </select>
-                            <button onclick="startExpedition('${ex.id}')" class="bg-yellow-400 text-emerald-950 font-bold px-5 py-2 rounded-xl text-xs hover:bg-yellow-300 cursor-pointer pointer-events-auto">Send Frog</button>
-                        </div>
-                    `;
-                }
-            } else if (!finished) {
-                const remaining = Math.max(0, ex.durationSec - elapsed);
-                const mins = Math.floor(remaining / 60);
-                const secs = remaining % 60;
-                actionHtml = `
-                    <div class="flex flex-col gap-1">
-                        <div class="flex justify-between text-xs text-emerald-200">
-                            <span>Exploring with ${frog ? frog.name : 'Frog'}...</span>
-                            <span>Time remaining: ${mins}:${secs < 10 ? '0' : ''}${secs}</span>
-                        </div>
-                        <div class="h-2 bg-black/40 rounded-full overflow-hidden border border-white/20">
-                            <div class="h-full bg-yellow-400 transition-all duration-500" style="width: ${pct}%"></div>
-                        </div>
-                    </div>
-                `;
-            } else {
-                actionHtml = `
-                    <div class="flex justify-between items-center bg-emerald-900/40 p-3 rounded-xl border border-emerald-400/40">
-                        <div class="text-xs font-bold text-yellow-300">🎉 Expedition Completed! Reward ready!</div>
-                        <button onclick="claimExpedition('${ex.id}')" class="bg-yellow-400 text-emerald-950 font-bold px-6 py-2 rounded-xl text-xs hover:bg-yellow-300 cursor-pointer pointer-events-auto animate-bounce">Claim Reward</button>
-                    </div>
-                `;
-            }
+            item.className = 'bg-white/10 rounded-2xl p-4 border border-white/20 flex flex-col gap-3';
+            const header = document.createElement('div');
+            header.className = 'flex flex-wrap justify-between items-center gap-2';
+            const title = document.createElement('div');
+            title.className = 'font-bold text-lg text-white';
+            title.textContent = ex.title;
+            const rewards = document.createElement('div');
+            rewards.className = 'text-xs font-bold text-yellow-300';
+            rewards.textContent = `Base haul ${ex.rewardRibbits.toLocaleString()} Ribbits · Perfect: +${ex.rewardMultBonus}×, +${getExpeditionShardReward(ex)}✦`;
+            header.append(title, rewards);
+            const description = document.createElement('div');
+            description.className = 'text-xs text-emerald-100';
+            description.textContent = ex.desc;
+            item.append(header, description);
 
-            item.innerHTML = `
-                <div class="flex justify-between items-center">
-                    <div class="font-bold text-lg text-white">${ex.title}</div>
-                            <div class="text-xs font-bold text-yellow-300">+${ex.rewardRibbits.toLocaleString()} 🐸 · +${ex.rewardMultBonus}x · +${getExpeditionShardReward(ex)}✦</div>
-                </div>
-                <div class="text-xs text-emerald-100">${ex.desc}</div>
-                ${actionHtml}
-            `;
+            if (!active) {
+                renderExpeditionLaunch(item, ex);
+            } else {
+                renderExpeditionRun(item, ex);
+            }
             listEl.appendChild(item);
         });
-
         updateExpeditionBadge();
     }
 
+    function renderExpeditionLaunch(item, expedition) {
+        const idleFrogs = state.myFrogs.filter(frog =>
+            frog.padIndex !== -1 && !state.expeditions.some(active => active.activeFrogId === frog.id)
+        );
+        if (!idleFrogs.length) {
+            const hint = document.createElement('div');
+            hint.className = 'text-xs text-yellow-300 font-bold';
+            hint.textContent = 'Place a frog on a lily pad to send it out. Expeditions are playable now—no waiting timers.';
+            item.appendChild(hint);
+            return;
+        }
+
+        const controls = document.createElement('div');
+        controls.className = 'flex flex-wrap gap-2 items-center';
+        const select = document.createElement('select');
+        select.id = `select-frog-${expedition.id}`;
+        select.className = 'bg-black/40 border border-white/30 rounded-xl px-3 py-2 text-xs text-white font-bold outline-none flex-1';
+        idleFrogs.forEach(frog => {
+            const type = ALL_FROG_TYPES.find(candidate => candidate.id === frog.typeId);
+            const option = document.createElement('option');
+            option.value = frog.id;
+            option.textContent = `${frog.name || 'Frog'} · ${type ? type.species : 'Frog'} · Bond ${getFrogBondLevel(frog)}`;
+            select.appendChild(option);
+        });
+        const supplies = document.createElement('div');
+        supplies.className = 'text-xs text-lime-200 font-bold';
+        supplies.textContent = `🥬 ${state.trailSnacks} trail snacks`;
+        const launch = document.createElement('button');
+        launch.type = 'button';
+        launch.className = 'bg-yellow-400 text-emerald-950 font-bold px-5 py-2 rounded-xl text-xs hover:bg-yellow-300';
+        launch.textContent = 'Choose frog & depart';
+        launch.addEventListener('click', () => startExpedition(expedition.id));
+        controls.append(select, supplies, launch);
+        item.appendChild(controls);
+    }
+
+    function renderExpeditionRun(item, expedition) {
+        const run = expedition.run;
+        const frog = state.myFrogs.find(friend => friend.id === expedition.activeFrogId);
+        const type = frog && ALL_FROG_TYPES.find(candidate => candidate.id === frog.typeId);
+        if (!run || !frog || !type) {
+            const warning = document.createElement('div');
+            warning.className = 'text-sm text-rose-200';
+            warning.textContent = 'This trail lost its traveller. Claim the recovery pack to free the expedition slot.';
+            const recover = document.createElement('button');
+            recover.type = 'button';
+            recover.className = 'bg-rose-300 text-rose-950 font-bold px-4 py-2 rounded-xl text-xs';
+            recover.textContent = 'Recover frog';
+            recover.addEventListener('click', () => abandonBrokenExpedition(expedition.id));
+            item.append(warning, recover);
+            return;
+        }
+
+        const totalStages = Math.max(2, Math.min(5, Math.floor(Number(run.totalStages) || 4)));
+        const stage = Math.max(0, Math.min(totalStages, Number(run.stage) || 0));
+        const finished = isExpeditionRunFinished(expedition);
+        const status = document.createElement('div');
+        status.className = 'flex flex-wrap justify-between items-center gap-2 text-xs text-emerald-100';
+        status.textContent = `${frog.name || type.species} · ${type.species} · ${run.morale}/${run.maxMorale} hearts · ${Math.floor(run.lootRibbits).toLocaleString()} Ribbits found · ${run.starShards}✦`;
+
+        const route = document.createElement('div');
+        route.className = 'expedition-route-track';
+        for (let index = 0; index < totalStages; index++) {
+            const node = document.createElement('span');
+            node.className = `expedition-route-node${index < stage ? ' is-passed' : ''}${index === stage && !finished ? ' is-current' : ''}`;
+            node.textContent = index < stage ? '✓' : index === stage && !finished ? '🐸' : '·';
+            route.appendChild(node);
+            if (index < totalStages - 1) {
+                const line = document.createElement('span');
+                line.className = 'expedition-route-line';
+                route.appendChild(line);
+            }
+        }
+        item.append(status, route);
+
+        if (run.lastOutcome) {
+            const outcome = document.createElement('div');
+            outcome.className = 'rounded-xl bg-black/25 px-3 py-2 text-xs text-lime-100';
+            outcome.textContent = run.lastOutcome;
+            item.appendChild(outcome);
+        }
+
+        if (finished) {
+            const cleanClear = run.successfulStages === totalStages && !run.retreat;
+            const result = document.createElement('div');
+            result.className = 'text-sm font-bold text-yellow-200';
+            result.textContent = cleanClear
+                ? 'Perfect route! Your frog found the whole cache and earned the route bonus.'
+                : run.retreat ? 'Your frog is heading home with whatever it managed to collect.' : 'The trail is complete. Claim the loot your frog brought back.';
+            const claim = document.createElement('button');
+            claim.type = 'button';
+            claim.className = 'bg-yellow-400 text-emerald-950 font-bold px-5 py-2 rounded-xl text-sm';
+            claim.textContent = 'Bring the loot home';
+            claim.addEventListener('click', () => claimExpedition(expedition.id));
+            item.append(result, claim);
+            return;
+        }
+
+        const encounter = document.createElement('div');
+        encounter.className = 'expedition-encounter';
+        const encounterTitle = document.createElement('div');
+        encounterTitle.className = 'font-bold text-yellow-100';
+        encounterTitle.textContent = run.encounter?.title || 'A new trail opens ahead';
+        const encounterText = document.createElement('p');
+        encounterText.className = 'text-xs text-emerald-50 mt-1';
+        encounterText.textContent = run.encounter?.text || 'The path forks. Your frog waits to see what you choose.';
+        encounter.append(encounterTitle, encounterText);
+        const choices = document.createElement('div');
+        choices.className = 'grid grid-cols-1 sm:grid-cols-3 gap-2 mt-3';
+        EXPEDITION_APPROACHES.forEach(approach => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = `expedition-choice ${approach.style}`;
+            const choiceTitle = document.createElement('strong');
+            choiceTitle.textContent = approach.title;
+            const choiceHint = document.createElement('span');
+            choiceHint.textContent = `${approach.hint} · ${Math.round(getExpeditionSuccessChance(expedition, frog, approach) * 100)}%`;
+            button.append(choiceTitle, choiceHint);
+            button.addEventListener('click', () => chooseExpeditionApproach(expedition.id, approach.id));
+            choices.appendChild(button);
+        });
+        encounter.appendChild(choices);
+        item.appendChild(encounter);
+
+        const supplies = document.createElement('div');
+        supplies.className = 'flex flex-wrap justify-between items-center gap-2';
+        const snack = document.createElement('button');
+        snack.type = 'button';
+        snack.className = 'expedition-pack-button';
+        snack.textContent = `🥬 Use a trail snack · ${state.trailSnacks}`;
+        snack.disabled = !state.trailSnacks || run.morale >= run.maxMorale;
+        snack.addEventListener('click', () => useExpeditionSnack(expedition.id));
+        const retreat = document.createElement('button');
+        retreat.type = 'button';
+        retreat.className = 'px-3 py-2 rounded-xl bg-rose-900/70 text-rose-100 text-xs font-bold';
+        retreat.textContent = 'Retreat with current loot';
+        retreat.addEventListener('click', () => retreatExpedition(expedition.id));
+        supplies.append(snack, retreat);
+        item.appendChild(supplies);
+    }
+
+    function isExpeditionRunFinished(expedition) {
+        const run = expedition.run;
+        return !!run && (run.finished || run.stage >= run.totalStages || run.morale <= 0);
+    }
+
+    function getExpeditionSuccessChance(expedition, frog, approach) {
+        const type = ALL_FROG_TYPES.find(candidate => candidate.id === frog.typeId);
+        const run = expedition.run;
+        let chance = approach.baseChance + getFrogRarityInfo(frog).boost * .035 + getFrogBondLevel(frog) * .012;
+        if (approach.id === 'specialty' && type &&
+            (type.bonusWeather === expedition.affinity || type.bonusWeather === 'idle')) chance += .14;
+        if (type?.bonusWeather === expedition.affinity) chance += .04;
+        chance -= Math.max(0, run.maxMorale - run.morale) * .055;
+        chance -= Math.max(0, run.stage) * .02;
+        return Math.max(.22, Math.min(.96, chance));
+    }
+
+    function createExpeditionRun(expedition) {
+        const scenes = {
+            exp_misty_woods: [
+                ['A bridge of roots', 'A root bridge sways over a silver fog ravine. Something small scampers below.'],
+                ['The owl’s shortcut', 'A sleepy owl offers a shortcut in exchange for a shiny leaf.'],
+                ['Mushroom drum circle', 'Tiny mushrooms are beating out a rhythm that makes the path split in two.'],
+                ['The moonlit cache', 'A sealed seed pod glows beneath a tangle of whispering vines.']
+            ],
+            exp_crystal_springs: [
+                ['The rushing chute', 'A fast current carries a trail of bright crystals toward a narrow cave.'],
+                ['Otter’s toll', 'A playful otter blocks the crossing and challenges your frog to a splash contest.'],
+                ['The glass garden', 'Crystal reeds chime underwater; one note opens a hidden passage.'],
+                ['The sunken shrine', 'A pearl door hums with the same rhythm as the current.']
+            ],
+            exp_celestial_glade: [
+                ['Drifting stepping-stones', 'Floating islands are drifting apart while star-sparks rain between them.'],
+                ['The comet kite', 'A runaway comet kite is tangled around a cloud-root above the trail.'],
+                ['The sleepy moon moth', 'A giant moon moth offers a ride, but only to frogs who can keep its dream.'],
+                ['The skyseed vault', 'The final vault is perched on a moving island that is already taking off.']
+            ]
+        };
+        const story = scenes[expedition.id] || scenes.exp_misty_woods;
+        const totalStages = Math.max(2, Math.min(5, Math.floor(Number(expedition.stages) || 4)));
+        return {
+            stage: 0,
+            totalStages,
+            morale: 3,
+            maxMorale: 3,
+            lootRibbits: 0,
+            starShards: 0,
+            successfulStages: 0,
+            finished: false,
+            retreat: false,
+            encounters: story,
+            encounter: { title: story[0][0], text: story[0][1] },
+            lastOutcome: ''
+        };
+    }
+
+    function getNextExpeditionEncounter(expedition, stage) {
+        const run = expedition.run;
+        const story = run.encounters || [];
+        const encounter = story[Math.min(stage, story.length - 1)];
+        return Array.isArray(encounter)
+            ? { title: encounter[0], text: encounter[1] }
+            : encounter || { title: 'The trail bends onward', text: 'Your frog spots a new path and listens for clues.' };
+    }
+
+    function migrateExpeditionRuns() {
+        state.expeditions.forEach(expedition => {
+            expedition.stages = Math.max(2, Math.min(5, Math.floor(Number(expedition.stages) || 4)));
+            if (expedition.activeFrogId === null || expedition.activeFrogId === undefined || expedition.run) return;
+            const previousDuration = Number(expedition.durationSec) || 0;
+            const previousRunFinished = previousDuration > 0 &&
+                Date.now() - (Number(expedition.startTime) || 0) >= previousDuration * 1000;
+            const run = createExpeditionRun(expedition);
+            if (previousRunFinished) {
+                run.stage = run.totalStages;
+                run.successfulStages = run.totalStages;
+                run.lootRibbits = Math.max(0, Number(expedition.rewardRibbits) || 0);
+                run.finished = true;
+                run.lastOutcome = 'Your previous expedition made it home safely. Claim its recovered loot.';
+                run.encounter = getNextExpeditionEncounter({ ...expedition, run }, run.stage);
+            } else {
+                run.lastOutcome = 'Your frog found a fresh trail. Its old timer has become a playable journey.';
+            }
+            expedition.run = run;
+            expedition.startTime = 0;
+        });
+    }
+
     function updateExpeditionBadge() {
-        const now = Date.now();
-        const readyCount = state.expeditions.filter(ex =>
-            ex.activeFrogId !== null && now - ex.startTime >= ex.durationSec * 1000
-        ).length;
+        const readyCount = state.expeditions.filter(ex => ex.activeFrogId !== null && isExpeditionRunFinished(ex)).length;
+        const activeCount = state.expeditions.filter(ex => ex.activeFrogId !== null && !isExpeditionRunFinished(ex)).length;
         const badge = document.getElementById('expedition-badge');
         if (badge) {
             if (readyCount > 0) {
                 badge.innerText = `${readyCount} Ready!`;
+                badge.classList.remove('hidden');
+            } else if (activeCount > 0) {
+                badge.innerText = `${activeCount} On Trail`;
                 badge.classList.remove('hidden');
             } else {
                 badge.classList.add('hidden');
@@ -2637,31 +2881,100 @@
     function startExpedition(expId) {
         const selectEl = document.getElementById(`select-frog-${expId}`);
         if (!selectEl) return;
-        const frogId = parseInt(selectEl.value);
+        const frogId = Number(selectEl.value);
         const ex = state.expeditions.find(e => e.id === expId);
-        if (!ex || !frogId) return;
-
+        const frog = state.myFrogs.find(friend => friend.id === frogId);
+        const alreadyOut = state.expeditions.some(expedition => expedition.activeFrogId === frogId);
+        if (!ex || !frog || frog.padIndex === -1 || alreadyOut || ex.activeFrogId !== null) return;
         ex.activeFrogId = frogId;
-        ex.startTime = Date.now();
+        ex.startTime = 0;
+        ex.run = createExpeditionRun(ex);
         renderExpeditionsList();
-        showToast("🗺️ Expedition launched!");
+        showToast(`🗺️ ${frog.name || 'Your frog'} hit the trail! Choose its first move.`);
+    }
+
+    function chooseExpeditionApproach(expeditionId, approachId) {
+        const expedition = state.expeditions.find(candidate => candidate.id === expeditionId);
+        const approach = EXPEDITION_APPROACHES.find(candidate => candidate.id === approachId);
+        const frog = expedition && state.myFrogs.find(friend => friend.id === expedition.activeFrogId);
+        if (!expedition?.run || !frog || !approach || isExpeditionRunFinished(expedition)) return;
+        const run = expedition.run;
+        const successChance = getExpeditionSuccessChance(expedition, frog, approach);
+        const success = Math.random() < successChance;
+        const stageNumber = run.stage + 1;
+        if (success) {
+            run.successfulStages++;
+            const baseReward = Math.max(25, expedition.rewardRibbits / run.totalStages);
+            const haul = Math.floor(baseReward * approach.payout);
+            run.lootRibbits += haul;
+            const foundShards = Math.random() < approach.shardChance;
+            if (foundShards) run.starShards++;
+            run.lastOutcome = `${frog.name || 'Your frog'} cleared stage ${stageNumber} with ${approach.title.toLowerCase()} and found ${haul.toLocaleString()} Ribbits${foundShards ? ' plus a Star Shard' : ''}.`;
+        } else {
+            run.morale = Math.max(0, run.morale - 1);
+            run.lastOutcome = `${frog.name || 'Your frog'} stumbled on stage ${stageNumber}. The trail cost one heart; the loot so far is still safe.`;
+        }
+        run.stage++;
+        if (run.stage >= run.totalStages || run.morale <= 0) run.finished = true;
+        run.encounter = getNextExpeditionEncounter(expedition, run.stage);
+        renderExpeditionsList();
+        updateExpeditionBadge();
+        if (run.finished) showToast(run.morale ? 'Trail complete! Bring home the loot or keep your perfect-run bonus.' : 'Your frog is out of hearts. It made it back with the loot it found.');
+    }
+
+    function useExpeditionSnack(expeditionId) {
+        const expedition = state.expeditions.find(candidate => candidate.id === expeditionId);
+        if (!expedition?.run || !state.trailSnacks || expedition.run.morale >= expedition.run.maxMorale ||
+            isExpeditionRunFinished(expedition)) return;
+        state.trailSnacks--;
+        expedition.run.morale++;
+        expedition.run.lastOutcome = 'A pond snack restored one heart. Your frog is ready to brave the next stage.';
+        renderExpeditionsList();
+        updateUI();
+    }
+
+    function retreatExpedition(expeditionId) {
+        const expedition = state.expeditions.find(candidate => candidate.id === expeditionId);
+        if (!expedition?.run || isExpeditionRunFinished(expedition)) return;
+        expedition.run.retreat = true;
+        expedition.run.finished = true;
+        expedition.run.lastOutcome = 'Your frog chose the safe way home and kept every bit of loot it had found.';
+        renderExpeditionsList();
+        updateExpeditionBadge();
+    }
+
+    function abandonBrokenExpedition(expeditionId) {
+        const expedition = state.expeditions.find(candidate => candidate.id === expeditionId);
+        if (!expedition) return;
+        expedition.activeFrogId = null;
+        expedition.startTime = 0;
+        expedition.run = null;
+        renderExpeditionsList();
+        updateUI();
     }
 
     function claimExpedition(expId) {
         const ex = state.expeditions.find(e => e.id === expId);
-        if (!ex) return;
-
+        if (!ex || !isExpeditionRunFinished(ex)) return;
+        const run = ex.run;
+        const frog = state.myFrogs.find(friend => friend.id === ex.activeFrogId);
+        const perfectRun = run.successfulStages === run.totalStages && !run.retreat;
+        if (run.lootRibbits > 0) gainRibbits(run.lootRibbits);
+        state.starShards += run.starShards;
+        if (perfectRun) {
+            state.mult += ex.rewardMultBonus;
+            state.starShards += getExpeditionShardReward(ex);
+        }
+        if (frog && run.successfulStages > 0) earnFrogBond(frog, Math.min(3, run.successfulStages), 'expedition');
         ex.activeFrogId = null;
         ex.startTime = 0;
-        gainRibbits(ex.rewardRibbits);
-        state.mult += ex.rewardMultBonus;
-        const starShards = getExpeditionShardReward(ex);
-        state.starShards += starShards;
-
+        ex.run = null;
         renderExpeditionsList();
         updateUI();
         if (document.getElementById('moonwell-modal')?.style.display === 'flex') renderMoonwell();
-        showToast(`🎉 Expedition claimed! +${ex.rewardRibbits.toLocaleString()} Ribbits, +${ex.rewardMultBonus}x, +${starShards} Star Shards!`);
+        showToast(perfectRun
+            ? `🏆 Perfect expedition! +${Math.floor(run.lootRibbits).toLocaleString()} Ribbits, +${ex.rewardMultBonus}×, +${(run.starShards + getExpeditionShardReward(ex))} Star Shards!`
+            : `🎒 Loot brought home: +${Math.floor(run.lootRibbits).toLocaleString()} Ribbits and +${run.starShards} Star Shards.`);
     }
 
     function openWardrobe(frogId) {
@@ -2839,6 +3152,7 @@
 
     function handlePondClick(e) {
         if (state.cafeMode || !state.gameStarted) return;
+        if (e.target.closest('.ui-root, #rift-layer, #pond-reward-layer, #game-center')) return;
         if (state.isPlacingPad && !e.target.closest('.ui-root') && !e.target.closest('#placing-ui')) {
             placeNewLilyPad(e, null);
             return;
@@ -2848,6 +3162,63 @@
             return;
         }
         spawnRipple(e.clientX, e.clientY);
+        registerPondTap();
+    }
+
+    function registerPondTap() {
+        const now = Date.now();
+        state.pondCombo = now <= state.pondComboUntil ? state.pondCombo + 1 : 1;
+        state.pondComboUntil = now + 2500;
+        state.pondComboBest = Math.max(state.pondComboBest, state.pondCombo);
+        const badge = document.getElementById('pond-combo-badge');
+        if (state.pondCombo >= 8) {
+            state.pondCombo = 0;
+            state.pondComboUntil = 0;
+            if (badge) badge.textContent = '🫧 A pond treasure surfaced!';
+            spawnPondTreasureBubble();
+            return;
+        }
+        if (badge) badge.textContent = `🌿 Pond rhythm · ${state.pondCombo}/8`;
+    }
+
+    function spawnPondTreasureBubble() {
+        const layer = document.getElementById('pond-reward-layer');
+        if (!layer || layer.querySelector('.pond-treasure-bubble')) return;
+        const bubble = document.createElement('button');
+        bubble.type = 'button';
+        bubble.className = 'pond-treasure-bubble';
+        bubble.textContent = '🥬';
+        bubble.setAttribute('aria-label', 'Collect a trail snack');
+        bubble.style.left = `${12 + Math.random() * 76}%`;
+        bubble.style.top = `${18 + Math.random() * 66}%`;
+        bubble.addEventListener('click', event => {
+            event.stopPropagation();
+            if (!bubble.isConnected) return;
+            bubble.remove();
+            state.trailSnacks++;
+            const badge = document.getElementById('pond-combo-badge');
+            if (badge) badge.textContent = `🥬 ${state.trailSnacks} trail snack${state.trailSnacks === 1 ? '' : 's'} · keep tapping`;
+            const availableFrogs = state.myFrogs.filter(frog =>
+                frog.padIndex !== -1 && (frog.pondBondReadyAt || 0) <= Date.now()
+            );
+            const friend = availableFrogs[Math.floor(Math.random() * availableFrogs.length)];
+            if (friend) {
+                friend.pondBondReadyAt = Date.now() + 20_000;
+                earnFrogBond(friend, 1, 'pond');
+            }
+            showToast('🥬 Pond treasure collected! A trail snack is ready for an expedition.');
+            updateExpeditionBadge();
+        });
+        layer.appendChild(bubble);
+        setTimeout(() => {
+            if (bubble.isConnected) {
+                bubble.remove();
+                const badge = document.getElementById('pond-combo-badge');
+                if (badge) badge.textContent = state.trailSnacks
+                    ? `🥬 ${state.trailSnacks} trail snack${state.trailSnacks === 1 ? '' : 's'} · keep tapping`
+                    : '🌿 Pond calm · tap to play';
+            }
+        }, 18_000);
     }
 
     function startDecorPlacement(decorType) {
@@ -3247,6 +3618,8 @@
             starfallUntil: state.starfallUntil,
             starfallNextAt: state.starfallNextAt,
             starfallMotesRemaining: state.starfallMotesRemaining,
+            pondComboBest: state.pondComboBest,
+            trailSnacks: state.trailSnacks,
             gardenGlowReadyAt: state.gardenGlowReadyAt,
             gardenGlowCollected: state.gardenGlowCollected
         };
@@ -3312,6 +3685,9 @@
             state.ghPerks = decoded.perks || { orchid: 0, mister: 0 };
             state.placedDecors = decoded.decors || [];
             if (decoded.expeditions) state.expeditions = decoded.expeditions;
+            state.trailSnacks = Math.max(0, Math.floor(Number(decoded.trailSnacks) || 0));
+            state.pondComboBest = Math.max(0, Math.floor(Number(decoded.pondComboBest) || 0));
+            migrateExpeditionRuns();
             state.cafeTreatUntil = decoded.cafeTreatUntil || 0;
             state.cafeTipReadyAt = decoded.cafeTipReadyAt || 0;
             state.cafeUpgrades = Math.max(0, Math.min(10, Math.floor(Number(decoded.cafeUpgrades) || 0)));
@@ -3451,6 +3827,7 @@
         const rarityBonus = placedFrogs.reduce((bonus, frog) => bonus + getFrogRarityInfo(frog).boost * .15, 0);
         const power = 5 * Math.pow(1.5, state.clickLv - 1) * state.mult * ghBonus * synergyBonus * (1 + rarityBonus);
         const earned = gainRibbits(power);
+        registerPondTap();
         if (e && e.clientX) {
             spawnText(e.clientX, e.clientY, `+${Math.floor(earned)}`);
             spawnRipple(e.clientX, e.clientY);
@@ -4936,6 +5313,17 @@
     setInterval(() => {
         if (!state.gameStarted) return;
         updateStarfallEvent();
+        if (state.pondComboUntil && Date.now() > state.pondComboUntil) {
+            state.pondCombo = 0;
+            state.pondComboUntil = 0;
+            const badge = document.getElementById('pond-combo-badge');
+            const rewardLayer = document.getElementById('pond-reward-layer');
+            if (badge && !rewardLayer?.querySelector('.pond-treasure-bubble')) {
+                badge.textContent = state.trailSnacks
+                    ? `🥬 ${state.trailSnacks} trail snack${state.trailSnacks === 1 ? '' : 's'} · keep tapping`
+                    : '🌿 Pond calm · tap to play';
+            }
+        }
         if (state.parkMode) updateGardenGlowCounter();
         if ((state.cafeTreatUntil > Date.now()) !== state.cafeTreatActive) updateUI();
         updatePondEvent();
@@ -4975,8 +5363,6 @@
         }
         updateExpeditionBadge();
         updateCafeCounterActivities();
-        const expeditionsModal = document.getElementById('expeditions-modal');
-        if (expeditionsModal && expeditionsModal.style.display === 'flex') renderExpeditionsList();
     }, 1000);
 
     window.onload = () => {
@@ -5016,6 +5402,9 @@
                 state.ghPerks = decoded.perks || { orchid: 0, mister: 0 };
                 state.placedDecors = decoded.decors || [];
                 if (decoded.expeditions) state.expeditions = decoded.expeditions;
+                state.trailSnacks = Math.max(0, Math.floor(Number(decoded.trailSnacks) || 0));
+                state.pondComboBest = Math.max(0, Math.floor(Number(decoded.pondComboBest) || 0));
+                migrateExpeditionRuns();
                 state.cafeTreatUntil = decoded.cafeTreatUntil || 0;
                 state.cafeTipReadyAt = decoded.cafeTipReadyAt || 0;
                 state.cafeUpgrades = Math.max(0, Math.min(10, Math.floor(Number(decoded.cafeUpgrades) || 0)));
