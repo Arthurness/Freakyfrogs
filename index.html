@@ -88,12 +88,10 @@
         }
         @keyframes beam-shine { 0% { opacity: 0.3; } 100% { opacity: 0.8; } }
 
-        body.cafe-active #pond-container {
-            background: radial-gradient(ellipse at 50% 30%, #92400e 0%, #451a03 48%, #1c1917 100%) !important;
-        }
+        body.cafe-active #pond-container { display: none !important; }
         #cafe-scene {
-            position: absolute; inset: 0; z-index: 60; display: none; overflow: hidden;
-            pointer-events: none;
+            position: fixed; inset: 0; z-index: 1100; display: none; overflow: hidden;
+            pointer-events: auto;
             background:
                 radial-gradient(ellipse at 18% 55%, #65a30d 0 3%, transparent 3.5%),
                 radial-gradient(ellipse at 82% 52%, #84cc16 0 4%, transparent 4.5%),
@@ -523,8 +521,8 @@
         <span id="expedition-badge" class="pond-event-badge hidden">Ready</span>
     </button>
     <button class="cafe-world-board cafe-shop-board" onclick="openCafeShop()">
-        <strong>🍵 Cafe Menu</strong>
-        <span>Meet the regulars · Invite a frog</span>
+        <strong>🐸 Cafe Frog Shop</strong>
+        <span>Browse and adopt cafe-exclusive frogs</span>
     </button>
 </div>
 
@@ -1003,34 +1001,46 @@
         const name = (type.species || type.name || '').toLowerCase();
         const hue = (index * 47 + 23) % 360;
         const accent = `hsl(${hue} 85% 68%)`;
-        let motif;
+        let seed = (type.id * 2654435761) >>> 0;
+        const random = () => {
+            seed = (seed * 1664525 + 1013904223) >>> 0;
+            return seed / 4294967296;
+        };
+        const pointCount = 18;
+        const points = Array.from({ length: pointCount }, (_, pointIndex) => {
+            const angle = (pointIndex / pointCount) * Math.PI * 2;
+            const ripple = (random() - 0.5) * 7 + Math.sin(angle * (2 + index % 5)) * (index % 4);
+            return {
+                x: 50 + Math.cos(angle) * (43 + ripple),
+                y: 51 + Math.sin(angle) * (40 + ripple * 0.75)
+            };
+        });
+        const midpoint = (a, b) => ({
+            x: ((a.x + b.x) / 2).toFixed(1),
+            y: ((a.y + b.y) / 2).toFixed(1)
+        });
+        const first = midpoint(points[pointCount - 1], points[0]);
+        const contour = `M ${first.x} ${first.y} ` + points.map((point, pointIndex) => {
+            const next = midpoint(point, points[(pointIndex + 1) % pointCount]);
+            return `Q ${point.x.toFixed(1)} ${point.y.toFixed(1)} ${next.x} ${next.y}`;
+        }).join(' ') + ' Z';
+        const dashPatterns = ['', '5 2', '2 2', '8 2 2 2', '1 2'];
+        const dash = dashPatterns[index % dashPatterns.length];
+        const outline = `<path d="${contour}" fill="none" stroke="${accent}" stroke-width="${2.5 + (index % 3) * 0.5}" stroke-linecap="${index % 2 ? 'round' : 'square'}"${dash ? ` stroke-dasharray="${dash}"` : ''}/>`;
+        let accentDetail = '';
 
         if (/cosmic|nebula|quasar|astral|aurora|star|eclipse/.test(name) || type.typeCat === 'Cosmic') {
-            motif = `<ellipse cx="50" cy="53" rx="43" ry="17" fill="none" stroke="${accent}" stroke-width="2.5" stroke-dasharray="31 7 12 8" transform="rotate(-24 50 53)"/><circle cx="10" cy="43" r="3" fill="${accent}"/><circle cx="88" cy="63" r="2.5" fill="#fef08a"/>`;
+            const orbitPoint = points[index % pointCount];
+            accentDetail = `<circle cx="${orbitPoint.x.toFixed(1)}" cy="${orbitPoint.y.toFixed(1)}" r="${2 + index % 3}" fill="${accent}"/>`;
         } else if (/poison|venom|toxic/.test(name)) {
-            motif = `<circle cx="15" cy="47" r="5" fill="none" stroke="${accent}" stroke-width="2"/><circle cx="84" cy="45" r="3.5" fill="none" stroke="${accent}" stroke-width="2"/><circle cx="77" cy="75" r="2.5" fill="${accent}"/>`;
+            accentDetail = `<circle cx="11" cy="42" r="4" fill="none" stroke="${accent}" stroke-width="2"/><circle cx="89" cy="70" r="3" fill="${accent}"/>`;
         } else if (/surf|beach|wave|tide|coast/.test(name)) {
-            motif = `<path d="M22 83 Q50 76 78 83 L70 89 Q50 93 30 89 Z" fill="${accent}" stroke="#78350f" stroke-width="1.5"/><path d="M50 80 L54 89" stroke="#fff7ed" stroke-width="1.5"/>`;
-        } else if (/mushroom|shroom|toadstool/.test(name)) {
-            motif = `<path d="M12 61 Q13 52 20 52 Q27 52 28 61 Z" fill="${accent}" stroke="#fff7ed" stroke-width="1"/><path d="M74 67 Q75 59 82 59 Q89 59 90 67 Z" fill="#f97316" stroke="#fff7ed" stroke-width="1"/>`;
+            accentDetail = `<path d="M26 88 Q50 81 74 88 L68 92 Q50 95 32 92 Z" fill="${accent}" stroke="#78350f" stroke-width="1.5"/>`;
         } else if (/moss|bark|root|fern|leaf|monstera|orchid|lotus|bromeliad|succulent|botanical/.test(name)) {
-            motif = `<path d="M11 64 Q13 49 25 48 Q24 61 11 64 Z M89 64 Q87 49 75 48 Q76 61 89 64 Z" fill="${accent}" stroke="#166534" stroke-width="1.5"/><path d="M12 63 L23 52 M88 63 L77 52" stroke="#ecfccb" stroke-width="1"/>`;
-        } else if (/cafe|barista|bean|tea/.test(name)) {
-            motif = `<path d="M12 69 Q20 63 28 69 L25 77 Q20 81 15 77 Z M72 69 Q80 63 88 69 L85 77 Q80 81 75 77 Z" fill="${accent}" stroke="#78350f" stroke-width="1.5"/><path d="M20 68 Q15 72 21 78 M80 68 Q75 72 81 78" fill="none" stroke="#fef3c7" stroke-width="1.5"/>`;
-        } else {
-            motif = `<path d="M13 44 L16 37 L19 44 L26 47 L19 50 L16 57 L13 50 L6 47 Z M81 67 L84 61 L87 67 L93 70 L87 73 L84 79 L81 73 L75 70 Z" fill="${accent}" stroke="#fff7ed" stroke-width="1"/>`;
+            accentDetail = `<path d="M10 63 Q13 49 24 48 Q23 60 10 63 Z M90 63 Q87 49 76 48 Q77 60 90 63 Z" fill="${accent}" stroke="#166534" stroke-width="1.5"/>`;
         }
 
-        const constellationPoints = [
-            [13, 30], [25, 16], [75, 16], [87, 30], [11, 77], [89, 77], [50, 93]
-        ];
-        const constellation = constellationPoints.map(([x, y], bit) =>
-            ((index + 1) & (1 << bit))
-                ? `<circle cx="${x}" cy="${y}" r="2.4" fill="${accent}" stroke="#fff7ed" stroke-width=".8"/>`
-                : ''
-        ).join('');
-
-        return `<g aria-hidden="true">${motif}${constellation}</g>`;
+        return `<g aria-hidden="true">${outline}${accentDetail}</g>`;
     }
 
     function getFrogSVG(type, outfitId = 'none', isZelda = false) {
@@ -1796,7 +1806,7 @@
         setTimeout(() => {
             toast.style.opacity = '0';
             setTimeout(() => {
-                toast.textContent = "Double-tap anywhere outside menus to leave the cafe";
+                toast.textContent = "Welcome to the Pond Cafe!";
             }, 800);
         }, 3000);
     }
