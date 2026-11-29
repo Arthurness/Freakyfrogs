@@ -358,6 +358,7 @@
             position: absolute; z-index: 4; left: 2%; top: 28%; width: 130px; height: 152px;
             pointer-events: none;
         }
+        .park-treehouse.is-occupied .park-treehouse-window { background: #fef08a; box-shadow: 0 0 16px #fde047, inset 0 -8px #fef3c7; }
         .park-treehouse-trunk {
             position: absolute; left: 51px; top: 57px; width: 33px; height: 96px;
             border: 5px solid #854d0e; border-radius: 13px;
@@ -488,16 +489,29 @@
         .park-bench-two { border-top-color: #c084fc; background: repeating-linear-gradient(90deg, #a78bfa 0 18px, #7c3aed 19px 22px); }
         .park-bench-three { border-top-color: #fde047; background: repeating-linear-gradient(90deg, #facc15 0 18px, #ca8a04 19px 22px); }
         .park-slide {
-            right: 22%; bottom: 17%; width: 95px; height: 145px;
-            border: 10px solid #db2777; border-left-width: 20px; border-radius: 28px 20px 10px 10px;
-            background: linear-gradient(135deg, transparent 42%, #fb7185 43% 51%, #f0abfc 52% 62%, #38bdf8 63% 70%, transparent 71%);
-            transform: skewY(-8deg);
-            box-shadow: 8px 8px 0 rgba(131,24,67,.25), inset 4px 0 rgba(255,255,255,.42);
+            right: 31%; bottom: 31%; width: 160px; height: 190px;
+            filter: drop-shadow(5px 8px 0 rgba(131,24,67,.2));
             transition: filter .2s;
             animation-delay: -2s;
         }
-        .park-slide.is-sliding { animation: park-prop-used .55s ease-out; filter: drop-shadow(0 0 18px #f0abfc) saturate(1.5); }
+        .park-slide::before {
+            content: ""; position: absolute; z-index: 0; left: 4%; top: 1%; width: 38%; height: 63%;
+            border-left: 9px solid #854d0e; border-right: 9px solid #854d0e; border-radius: 8px 8px 0 0;
+            background: repeating-linear-gradient(0deg, transparent 0 18px, #b45309 19px 24px);
+        }
+        .park-slide::after {
+            content: ""; position: absolute; z-index: 1; left: 24%; top: 21%; width: 76%; height: 76%;
+            border: 7px solid #be185d; border-radius: 15px 20px 12px 8px;
+            clip-path: polygon(0 0, 100% 83%, 96% 100%, 8% 23%);
+            background: linear-gradient(155deg, #fef08a 0 13%, #fb7185 15% 47%, #f0abfc 49% 75%, #db2777 77%);
+            box-shadow: inset 0 7px rgba(255,255,255,.5);
+        }
+        .park-slide.is-sliding { animation: park-slide-glow .8s ease-in-out infinite alternate; }
+        @keyframes park-slide-glow { to { filter: drop-shadow(0 0 16px #f0abfc) saturate(1.4); } }
+        .park-frog.is-on-slide .frog-sprite { animation: park-slide-laugh .35s ease-in-out infinite alternate; }
+        @keyframes park-slide-laugh { to { transform: rotate(9deg) translateY(-4px); } }
         .park-swing {
+            --park-swing-scale: 1;
             left: 26%; top: 23%; width: 112px; height: 170px;
             border-top: 10px solid #7c2d12;
             background: linear-gradient(72deg, transparent 47%, #b45309 48% 52%, transparent 53%),
@@ -505,19 +519,18 @@
             transform-origin: top center;
             animation-delay: -1.5s;
         }
-        .park-swing.is-swinging { animation: park-swing-sway 1.1s ease-in-out infinite alternate; }
-        @keyframes park-swing-sway { from { transform: rotate(-13deg); } to { transform: rotate(13deg); } }
+        .park-swing.is-swinging { animation: none; transform: scale(var(--park-swing-scale, 1)) rotate(var(--swing-angle, 0deg)); }
         .park-swing::after {
             content: ""; position: absolute; left: 33px; bottom: 10px; width: 48px; height: 12px;
             border: 3px solid #7c2d12; border-radius: 6px; background: #facc15;
             box-shadow: 0 4px 0 #9a3412;
         }
         .park-balloon {
-            position: absolute; z-index: 4; right: 8%; top: 10%; width: 120px; height: 190px;
+            position: absolute; z-index: 16; left: 72%; top: 0; width: 120px; height: 147px;
             pointer-events: none;
             filter: drop-shadow(0 7px 4px rgba(69,26,3,.22));
-            transition: filter .3s;
-            animation: park-balloon-idle 4s ease-in-out infinite;
+            transition: filter .3s, left .34s ease-out, top .34s ease-out;
+            animation: none;
         }
         @keyframes park-balloon-idle { 0%,100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-7px) rotate(1deg); } }
         .park-balloon-envelope {
@@ -540,8 +553,36 @@
         }
         .park-balloon-basket.is-used { animation: park-basket-pop .5s ease-out; }
         @keyframes park-basket-pop { 35% { transform: translateY(-9px) rotate(-5deg); } 70% { transform: translateY(3px) rotate(3deg); } }
-        .park-balloon.is-carrying { animation: park-balloon-ride 1.3s ease-in-out infinite alternate; filter: drop-shadow(0 0 16px #fef08a); }
-        @keyframes park-balloon-ride { to { transform: translateY(-18px) rotate(4deg); } }
+        .park-balloon.is-carrying { animation: none; filter: drop-shadow(0 0 16px #fef08a); }
+        .park-balloon-controls {
+            position: absolute; z-index: 72; left: 12px; bottom: 15%;
+            display: grid; grid-template-columns: repeat(3, 42px); grid-template-rows: 38px 38px 38px;
+            gap: 4px; place-items: center; padding: 8px; border: 3px solid #fef3c7;
+            border-radius: 18px; background: rgba(20,83,45,.88); box-shadow: 0 5px 0 rgba(69,26,3,.25);
+        }
+        .park-balloon-controls button {
+            width: 38px; height: 34px; border: 2px solid #fde68a; border-radius: 10px;
+            background: #166534; color: white; font-size: 1rem; font-weight: 800;
+            touch-action: manipulation;
+        }
+        .park-balloon-controls button:active { transform: translateY(2px) scale(.94); background: #15803d; }
+        .park-balloon-controls .balloon-up { grid-column: 2; grid-row: 1; }
+        .park-balloon-controls .balloon-left { grid-column: 1; grid-row: 2; }
+        .park-balloon-controls .balloon-tour { grid-column: 2; grid-row: 2; font-size: .68rem; }
+        .park-balloon-controls .balloon-right { grid-column: 3; grid-row: 2; }
+        .park-balloon-controls .balloon-down { grid-column: 2; grid-row: 3; }
+        .park-frog.is-on-swing { transform: rotate(var(--swing-angle, 0deg)); transform-origin: 50% 100%; }
+        .park-frog.is-on-swing::before, .park-frog.is-on-swing::after {
+            content: ""; position: absolute; z-index: -1; top: -25px; width: 3px; height: 30px;
+            border-radius: 4px; background: #854d0e;
+        }
+        .park-frog.is-on-swing::before { left: 18px; }
+        .park-frog.is-on-swing::after { right: 18px; }
+        .park-frog.is-swimming .frog-sprite { animation: park-frog-swim 1.1s ease-in-out infinite alternate; }
+        @keyframes park-frog-swim { to { transform: translateY(-5px) rotate(8deg); } }
+        .park-frog.is-in-treehouse .frog-sprite { transform: scale(.78); }
+        .park-frog.is-in-treehouse .park-frog-name { display: none; }
+        .park-frog.is-in-treehouse { z-index: 6; }
         .park-floor {
             position: absolute; z-index: 5; left: 0; right: 0; bottom: 0; height: 12%;
             border-top: 8px solid #65a30d;
@@ -672,9 +713,14 @@
             .park-bench { width: 25%; height: 45px; bottom: 18%; }
             .park-bench-two { left: 37%; width: 24%; }
             .park-bench-three { right: 3%; width: 23%; }
-            .park-slide { right: 18%; bottom: 16%; transform: scale(.75) skewY(-8deg); transform-origin: bottom right; }
-            .park-swing { left: 25%; top: 27%; transform: scale(.75); transform-origin: top left; }
-            .park-balloon { right: 1%; top: 24%; transform: scale(.72); transform-origin: top right; }
+            .park-slide { right: 31%; bottom: 29%; transform: scale(.72); transform-origin: bottom right; }
+            .park-swing { left: 25%; top: 27%; --park-swing-scale: .75; transform: scale(.75); transform-origin: top center; }
+            .park-balloon { left: 68%; right: auto; top: auto; bottom: 11%; width: 100px; height: 128px; }
+            .park-balloon-envelope { left: 10px; width: 78px; height: 94px; }
+            .park-balloon-rope { top: 78px; left: 27px; width: 44px; height: 19px; }
+            .park-balloon-basket { top: 95px; left: 28px; width: 44px; height: 31px; line-height: 23px; }
+            .park-balloon-controls { left: 7px; bottom: 15%; grid-template-columns: repeat(3, 34px); grid-template-rows: repeat(3, 32px); gap: 2px; padding: 5px; }
+            .park-balloon-controls button { width: 32px; height: 29px; }
             .park-sun { top: 18%; left: 5%; width: 56px; height: 56px; }
             .park-path { left: 0; right: 0; height: 27%; }
             .park-pond { left: -9%; bottom: 8%; width: 35%; height: 18%; }
@@ -1077,9 +1123,9 @@
         <span class="park-bloom" style="left:22%;top:72%;animation-delay:-.8s" aria-hidden="true">🍄</span>
         <span class="park-bloom" style="left:73%;top:57%;animation-delay:-1.6s" aria-hidden="true">🌷</span>
         <span class="park-bloom" style="left:91%;top:68%;animation-delay:-.4s" aria-hidden="true">🌻</span>
-        <div class="park-platform park-bench park-bench-one"></div>
-        <div class="park-platform park-bench park-bench-two"></div>
-        <div class="park-platform park-bench park-bench-three"></div>
+        <div id="park-bench-one" class="park-platform park-bench park-bench-one"></div>
+        <div id="park-bench-two" class="park-platform park-bench park-bench-two"></div>
+        <div id="park-bench-three" class="park-platform park-bench park-bench-three"></div>
         <div class="park-platform park-swing"></div>
         <div class="park-platform park-slide"></div>
         <div class="park-balloon" aria-label="Hot air balloon">
@@ -1093,7 +1139,14 @@
     </div>
     <div id="park-activity" class="park-activity" aria-live="polite"></div>
     <div id="park-glow-counter" class="park-glow-counter" aria-live="polite"></div>
-    <div class="park-instructions">Drag your frogs onto the benches, swing, slide, or balloon basket!</div>
+    <div class="park-balloon-controls" aria-label="Hot air balloon controls">
+        <button type="button" class="balloon-up" aria-label="Fly balloon up" onclick="moveParkBalloon('up')">▲</button>
+        <button type="button" class="balloon-left" aria-label="Fly balloon left" onclick="moveParkBalloon('left')">◀</button>
+        <button type="button" class="balloon-tour" aria-label="Toggle balloon tour" onclick="toggleParkBalloonTour()">Tour</button>
+        <button type="button" class="balloon-right" aria-label="Fly balloon right" onclick="moveParkBalloon('right')">▶</button>
+        <button type="button" class="balloon-down" aria-label="Fly balloon down" onclick="moveParkBalloon('down')">▼</button>
+    </div>
+    <div class="park-instructions">Drag frogs to benches, swing, slide, pond, treehouse, or balloon · use arrows to fly!</div>
 </div>
 
 <!-- CAFE FROG SHOP -->
@@ -1364,6 +1417,7 @@
 <script>
     const MAX_FROGS_PER_PAD = 4;
     const REDUCED_EFFECTS = window.matchMedia('(max-width: 700px), (pointer: coarse)').matches;
+    const PARK_REDUCE_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
    
     const PHRASES = [
         "Totoro-lly awesome!", "Peaceful hopping", "The water is fine", "Zen ripples", 
@@ -1576,11 +1630,14 @@
     const CAFE_TAKEAWAY_DURATION_MS = 5 * 60_000;
     const cafePhysicsProps = new Map();
     let cafeCoinSequence = 0;
-    let parkActivityTimer = 0;
     let parkGlowTimer = 0;
     const parkPhysicsProps = new Map();
     const parkFrogPositions = new Map();
     let parkPage = 0;
+    let parkBalloonX = 0;
+    let parkBalloonY = 0;
+    let parkBalloonTour = false;
+    let parkBalloonTourStartedAt = 0;
     let cafePhysicsFrame = 0;
     let cafePhysicsLastFrame = 0;
     let parkPhysicsFrame = 0;
@@ -3346,6 +3403,9 @@
         document.body.classList.remove('cafe-active');
         document.body.classList.add('park-active');
         parkPage = 0;
+        parkBalloonTour = false;
+        updateParkBalloonTourButton();
+        initializeParkBalloon();
         spawnGardenFireflies();
         renderFrogPondPage();
     }
@@ -3356,6 +3416,7 @@
         clearTimeout(parkGlowTimer);
         parkGlowTimer = 0;
         state.parkMode = false;
+        parkBalloonTour = false;
         document.body.classList.remove('park-active');
         if (state.cafeMode) {
             document.body.classList.add('cafe-active');
@@ -3363,6 +3424,88 @@
         }
         updateUI();
     }
+
+    function initializeParkBalloon() {
+        const stage = document.getElementById('park-stage');
+        const balloon = stage && stage.querySelector('.park-balloon');
+        if (!stage || !balloon) return;
+        const bounds = stage.getBoundingClientRect();
+        parkBalloonX = bounds.width * .72;
+        parkBalloonY = bounds.height * .88 - balloon.offsetHeight;
+        positionParkBalloon(false);
+    }
+
+    function positionParkBalloon(animate = false) {
+        const balloon = document.querySelector('.park-balloon');
+        const stage = document.getElementById('park-stage');
+        if (!balloon || !stage) return;
+        const bounds = stage.getBoundingClientRect();
+        const ground = bounds.height * .88;
+        parkBalloonX = Math.max(0, Math.min(bounds.width - balloon.offsetWidth, parkBalloonX));
+        parkBalloonY = Math.max(8, Math.min(ground - balloon.offsetHeight, parkBalloonY));
+        balloon.style.transition = animate ? 'left .34s ease-out, top .34s ease-out' : 'none';
+        balloon.style.left = `${parkBalloonX}px`;
+        balloon.style.top = `${parkBalloonY}px`;
+        parkPhysicsProps.forEach(prop => {
+            if (prop.activity !== 'balloon') return;
+            prop.x = parkBalloonX + prop.balloonOffsetX;
+            prop.y = parkBalloonY + prop.balloonOffsetY;
+            prop.element.style.left = `${prop.x}px`;
+            prop.element.style.top = `${prop.y}px`;
+            saveParkFrogPosition(prop);
+        });
+    }
+
+    function moveParkBalloon(direction) {
+        if (!state.parkMode) return;
+        const stage = document.getElementById('park-stage');
+        const balloon = stage && stage.querySelector('.park-balloon');
+        if (!stage || !balloon) return;
+        const stepX = stage.clientWidth * .1;
+        const stepY = stage.clientHeight * .1;
+        if (direction === 'left') parkBalloonX -= stepX;
+        else if (direction === 'right') parkBalloonX += stepX;
+        else if (direction === 'up') parkBalloonY -= stepY;
+        else if (direction === 'down') parkBalloonY += stepY;
+        parkBalloonTour = false;
+        updateParkBalloonTourButton();
+        positionParkBalloon(true);
+        showParkActivity('Move the balloon with the arrow buttons or keyboard!');
+    }
+
+    function toggleParkBalloonTour() {
+        if (!state.parkMode) return;
+        parkBalloonTour = !parkBalloonTour;
+        parkBalloonTourStartedAt = performance.now();
+        updateParkBalloonTourButton();
+        if (parkBalloonTour) {
+            showParkActivity('Balloon tour started! Use the arrows anytime to take control.');
+            requestParkPhysicsFrame();
+        } else {
+            showParkActivity('Balloon tour paused.');
+        }
+    }
+
+    function updateParkBalloonTourButton() {
+        const button = document.querySelector('.balloon-tour');
+        if (button) {
+            button.textContent = parkBalloonTour ? 'Stop' : 'Tour';
+            button.setAttribute('aria-label', parkBalloonTour ? 'Stop balloon tour' : 'Start balloon tour');
+        }
+    }
+
+    function handleParkBalloonKey(event) {
+        if (!state.parkMode || event.altKey || event.ctrlKey || event.metaKey ||
+            /^(INPUT|TEXTAREA|SELECT)$/.test(event.target && event.target.tagName)) return;
+        const directions = { ArrowLeft: 'left', a: 'left', ArrowRight: 'right', d: 'right',
+            ArrowUp: 'up', w: 'up', ArrowDown: 'down', s: 'down' };
+        const direction = directions[event.key];
+        if (!direction) return;
+        event.preventDefault();
+        moveParkBalloon(direction);
+    }
+
+    document.addEventListener('keydown', handleParkBalloonKey);
 
     function updateGardenGlowCounter() {
         const counter = document.getElementById('park-glow-counter');
@@ -3467,6 +3610,8 @@
             welcome.style.cssText = 'position:absolute;left:50%;top:53%;transform:translate(-50%,-50%);padding:18px 26px;border:4px solid #854d0e;border-radius:20px;background:#fef3c7;color:#713f12;font-size:1.3rem;font-weight:700;text-align:center;';
             welcome.textContent = 'Your garden is waiting for its first frog friends!';
             layer.appendChild(welcome);
+            positionParkBalloon(false);
+            if (parkBalloonTour) requestParkPhysicsFrame();
             return;
         }
 
@@ -3496,12 +3641,15 @@
             const width = bounds.width < 700 ? 50 : 62;
             const height = bounds.width < 700 ? 58 : 72;
             const prop = {
+                ...(saved || {}),
                 id: frog.id, element, width, height,
                 x: Math.max(0, Math.min(bounds.width - width, saved ? saved.x : initialX)),
                 y: Math.max(0, Math.min(bounds.height - height, saved ? saved.y : initialY)),
-                vx: 0, vy: 0, dragging: false, resting: false,
+                vx: 0, vy: 0, dragging: false,
+                resting: !!(saved && ['bench', 'treehouse'].includes(saved.activity)),
                 pointerId: null, offsetX: 0, offsetY: 0,
-                startX: 0, startY: 0, lastX: 0, lastY: 0, lastTime: 0
+                startX: 0, startY: 0, lastX: 0, lastY: 0, lastTime: 0,
+                activity: saved && saved.activity ? saved.activity : ''
             };
             element.style.left = `${prop.x}px`;
             element.style.top = `${prop.y}px`;
@@ -3511,9 +3659,47 @@
             element.addEventListener('pointercancel', cancelParkFrogDrag);
             layer.appendChild(element);
             parkPhysicsProps.set(frog.id, prop);
-            parkFrogPositions.set(frog.id, { x: prop.x, y: prop.y });
+            restoreParkFrogActivity(prop);
+            saveParkFrogPosition(prop);
         });
-        requestParkPhysicsFrame();
+        positionParkBalloon(false);
+        if (parkBalloonTour || [...parkPhysicsProps.values()].some(prop => ['swing', 'slide', 'pond'].includes(prop.activity))) {
+            requestParkPhysicsFrame();
+        }
+    }
+
+    function saveParkFrogPosition(prop) {
+        parkFrogPositions.set(prop.id, {
+            x: prop.x, y: prop.y, activity: prop.activity || '', benchId: prop.benchId || '',
+            benchSlot: prop.benchSlot || 0, swingPhase: prop.swingPhase || 0,
+            swingAnchorX: prop.swingAnchorX || 0, swingAnchorY: prop.swingAnchorY || 0,
+            swingLength: prop.swingLength || 0, swingScale: prop.swingScale || 1,
+            slideStartedAt: prop.slideStartedAt || 0, slideStartX: prop.slideStartX || 0,
+            slideStartY: prop.slideStartY || 0, slideEndX: prop.slideEndX || 0,
+            slideEndY: prop.slideEndY || 0, swimAnchorX: prop.swimAnchorX || 0,
+            swimAnchorY: prop.swimAnchorY || 0, swimPhase: prop.swimPhase || 0,
+            balloonOffsetX: prop.balloonOffsetX || 0, balloonOffsetY: prop.balloonOffsetY || 0
+        });
+    }
+
+    function restoreParkFrogActivity(prop) {
+        const stage = document.getElementById('park-stage');
+        if (!stage || !prop.activity) return;
+        if (prop.activity === 'bench') prop.element.classList.add('is-seated');
+        else if (prop.activity === 'swing') {
+            prop.element.classList.add('is-riding', 'is-on-swing');
+            stage.querySelector('.park-swing')?.classList.add('is-swinging');
+        } else if (prop.activity === 'slide') {
+            prop.element.classList.add('is-riding', 'is-on-slide');
+            stage.querySelector('.park-slide')?.classList.add('is-sliding');
+        } else if (prop.activity === 'pond') prop.element.classList.add('is-riding', 'is-swimming');
+        else if (prop.activity === 'treehouse') {
+            prop.element.classList.add('is-in-treehouse');
+            stage.querySelector('.park-treehouse')?.classList.add('is-occupied');
+        } else if (prop.activity === 'balloon') {
+            prop.element.classList.add('is-riding');
+            stage.querySelector('.park-balloon')?.classList.add('is-carrying');
+        }
     }
 
     function startParkFrogDrag(event) {
@@ -3523,22 +3709,9 @@
         if (!prop) return;
         const stage = document.getElementById('park-stage');
         const bounds = stage.getBoundingClientRect();
-        if (prop.swingUntil) {
-            const swing = stage.querySelector('.park-swing');
-            if (swing) swing.classList.remove('is-swinging');
-        }
-        if (prop.slideUntil) {
-            const slide = stage.querySelector('.park-slide');
-            if (slide) slide.classList.remove('is-sliding');
-        }
-        if (prop.balloonUntil) {
-            const balloon = stage.querySelector('.park-balloon');
-            if (balloon) balloon.classList.remove('is-carrying');
-        }
-        prop.swingUntil = 0;
-        prop.slideUntil = 0;
-        prop.balloonUntil = 0;
-        prop.element.classList.remove('is-seated', 'is-riding');
+        releaseParkFrogActivity(prop);
+        prop.element.classList.remove('is-seated', 'is-riding', 'is-on-swing', 'is-on-slide',
+            'is-swimming', 'is-in-treehouse');
         prop.dragging = true;
         prop.resting = false;
         prop.pointerId = event.pointerId;
@@ -3572,7 +3745,7 @@
         prop.y = Math.max(0, Math.min(bounds.height - prop.height, event.clientY - bounds.top - prop.offsetY));
         prop.element.style.left = `${prop.x}px`;
         prop.element.style.top = `${prop.y}px`;
-        parkFrogPositions.set(prop.id, { x: prop.x, y: prop.y });
+        saveParkFrogPosition(prop);
         event.preventDefault();
     }
 
@@ -3605,8 +3778,59 @@
         if (!activity) return;
         activity.textContent = message;
         activity.classList.add('is-visible');
-        clearTimeout(parkActivityTimer);
-        parkActivityTimer = setTimeout(() => activity.classList.remove('is-visible'), 2200);
+    }
+
+    function releaseParkFrogActivity(prop) {
+        const stage = document.getElementById('park-stage');
+        const previousActivity = prop.activity;
+        if (!stage || !previousActivity) return;
+        prop.activity = '';
+        prop.benchId = '';
+        prop.element.classList.remove('is-seated', 'is-riding', 'is-on-swing', 'is-on-slide',
+            'is-swimming', 'is-in-treehouse');
+        if (previousActivity === 'swing' &&
+            ![...parkPhysicsProps.values()].some(other => other !== prop && other.activity === 'swing')) {
+            stage.querySelector('.park-swing')?.classList.remove('is-swinging');
+        } else if (previousActivity === 'slide' &&
+            ![...parkPhysicsProps.values()].some(other => other !== prop && other.activity === 'slide')) {
+            stage.querySelector('.park-slide')?.classList.remove('is-sliding');
+        } else if (previousActivity === 'balloon' &&
+            ![...parkPhysicsProps.values()].some(other => other !== prop && other.activity === 'balloon')) {
+            stage.querySelector('.park-balloon')?.classList.remove('is-carrying');
+        } else if (previousActivity === 'treehouse' &&
+            ![...parkPhysicsProps.values()].some(other => other !== prop && other.activity === 'treehouse')) {
+            stage.querySelector('.park-treehouse')?.classList.remove('is-occupied');
+        }
+        saveParkFrogPosition(prop);
+    }
+
+    function assignParkBenchSeat(prop, bench, stageRect) {
+        const benchId = bench.id;
+        const occupants = [...parkPhysicsProps.values()]
+            .filter(other => other !== prop && other.activity === 'bench' && other.benchId === benchId)
+            .sort((a, b) => a.x - b.x);
+        let capacity = Math.max(2, Math.floor((bench.offsetWidth - 10) / (prop.width * .72)));
+        const occupied = new Set(occupants.map(other => other.benchSlot));
+        let slot = 0;
+        while (occupied.has(slot) && slot < capacity) slot++;
+        if (slot >= capacity) {
+            slot = occupants.length;
+            capacity = slot + 1;
+        }
+        prop.activity = 'bench';
+        prop.benchId = benchId;
+        prop.benchSlot = slot;
+        const seatWidth = Math.min(prop.width * .88, (bench.offsetWidth - 10) / capacity);
+        prop.x = bench.getBoundingClientRect().left - stageRect.left + 5 +
+            seatWidth * slot + Math.max(0, (seatWidth - prop.width) / 2);
+        prop.y = bench.getBoundingClientRect().top - stageRect.top - prop.height + 8;
+        prop.vx = 0;
+        prop.vy = 0;
+        prop.resting = true;
+        prop.element.classList.add('is-seated');
+        prop.element.style.left = `${prop.x}px`;
+        prop.element.style.top = `${prop.y}px`;
+        saveParkFrogPosition(prop);
     }
 
     function playParkEquipment(prop) {
@@ -3614,78 +3838,97 @@
         if (!stage) return;
         const centerX = prop.x + prop.width / 2;
         const centerY = prop.y + prop.height / 2;
-        const equipment = [...stage.querySelectorAll('.park-bench, .park-swing, .park-slide, .park-balloon-basket')]
-            .map(element => {
-                const rect = element.getBoundingClientRect();
-                return {
-                    element,
-                    className: element.classList.contains('park-balloon-basket') ? 'park-balloon-basket' :
-                        element.classList.contains('park-bench') ? 'park-bench' :
-                        element.classList.contains('park-swing') ? 'park-swing' : 'park-slide',
-                    left: rect.left,
-                    right: rect.right,
-                    top: rect.top,
-                    bottom: rect.bottom,
-                    centerX: rect.left + rect.width / 2
-                };
-            }).find(item => centerX >= item.left - 10 && centerX <= item.right + 10 &&
-                centerY >= item.top - 24 && centerY <= item.bottom + 18);
+        const selectors = '.park-bench, .park-swing, .park-slide, .park-balloon-basket, .park-pond, .park-treehouse';
+        const equipment = [...stage.querySelectorAll(selectors)].map(element => {
+            const rect = element.getBoundingClientRect();
+            return {
+                element, rect,
+                kind: element.classList.contains('park-bench') ? 'bench' :
+                    element.classList.contains('park-swing') ? 'swing' :
+                    element.classList.contains('park-slide') ? 'slide' :
+                    element.classList.contains('park-balloon-basket') ? 'balloon' :
+                    element.classList.contains('park-pond') ? 'pond' : 'treehouse'
+            };
+        }).find(item => centerX >= item.rect.left - 10 && centerX <= item.rect.right + 10 &&
+            centerY >= item.rect.top - 24 && centerY <= item.rect.bottom + 18);
         if (!equipment) return;
 
         const stageRect = stage.getBoundingClientRect();
-        const frog = state.myFrogs.find(friend => friend.id === prop.id);
-        const name = frog && frog.name ? frog.name : 'Your frog';
+        const name = state.myFrogs.find(friend => friend.id === prop.id)?.name || 'Your frog';
         prop.vx = 0;
         prop.vy = 0;
         prop.resting = true;
-        prop.element.classList.remove('is-seated', 'is-riding');
-        if (equipment.className !== 'park-swing') playTransientAnimation(equipment.element, 'is-used');
+        prop.element.classList.remove('is-seated', 'is-riding', 'is-on-swing', 'is-on-slide',
+            'is-swimming', 'is-in-treehouse');
 
-        if (equipment.className === 'park-bench') {
-            prop.x = Math.max(0, Math.min(stageRect.width - prop.width, equipment.centerX - stageRect.left - prop.width / 2));
-            prop.y = Math.max(0, equipment.top - stageRect.top - prop.height);
-            prop.element.classList.add('is-seated');
-            prop.element.style.left = `${prop.x}px`;
-            prop.element.style.top = `${prop.y}px`;
-            showParkActivity(`${name} found a sunny bench!`);
-        } else if (equipment.className === 'park-swing') {
-            prop.swingHomeX = Math.max(0, Math.min(stageRect.width - prop.width, equipment.centerX - stageRect.left - prop.width / 2));
-            prop.swingSeatY = Math.max(0, equipment.bottom - stageRect.top - prop.height * .25);
-            prop.swingUntil = performance.now() + 2600;
+        if (equipment.kind === 'bench') {
+            assignParkBenchSeat(prop, equipment.element, stageRect);
+            showParkActivity(`${name} found a sunny bench! Pick them up whenever you like.`);
+        } else if (equipment.kind === 'swing') {
+            const swing = equipment.element;
+            prop.activity = 'swing';
             prop.resting = false;
-            prop.element.classList.add('is-riding');
-            equipment.element.classList.add('is-swinging');
-            prop.element.style.top = `${prop.swingSeatY}px`;
-            showParkActivity(`${name} is having a swing! Wheee!`);
+            prop.swingAnchorX = swing.offsetLeft + swing.offsetWidth / 2;
+            prop.swingAnchorY = swing.offsetTop;
+            prop.swingLength = swing.offsetHeight * .82;
+            prop.swingScale = equipment.rect.height / swing.offsetHeight;
+            prop.swingPhase = Math.asin(Math.max(-1, Math.min(1,
+                (centerX - (equipment.rect.left + equipment.rect.width / 2)) / Math.max(1, prop.swingLength))));
+            prop.element.classList.add('is-riding', 'is-on-swing');
+            swing.classList.add('is-swinging');
+            showParkActivity(`${name} is swinging! Drag them away when they are ready.`);
             requestParkPhysicsFrame();
-        } else if (equipment.className === 'park-slide') {
-            prop.x = Math.max(0, Math.min(stageRect.width - prop.width, equipment.left - stageRect.left + equipment.element.offsetWidth * .28));
-            prop.y = Math.max(0, equipment.top - stageRect.top + 10 - prop.height);
-            prop.slideUntil = performance.now() + 720;
-            prop.slideVx = Math.max(170, Math.min(290, equipment.element.offsetWidth * 2.2));
-            prop.slideVy = 185;
+        } else if (equipment.kind === 'slide') {
+            prop.activity = 'slide';
             prop.resting = false;
-            prop.element.classList.add('is-riding');
+            prop.slideStartX = equipment.rect.left - stageRect.left + equipment.rect.width * .22;
+            prop.slideStartY = equipment.rect.top - stageRect.top + equipment.rect.height * .12;
+            prop.slideEndX = equipment.rect.left - stageRect.left + equipment.rect.width * .72;
+            prop.slideEndY = equipment.rect.bottom - stageRect.top - prop.height;
+            prop.slideStartedAt = performance.now();
+            prop.element.classList.add('is-riding', 'is-on-slide');
             equipment.element.classList.add('is-sliding');
+            showParkActivity(`${name} is looping down the slide! Drag them away to hop off.`);
+            requestParkPhysicsFrame();
+        } else if (equipment.kind === 'pond') {
+            const pond = equipment.rect;
+            const swimmers = [...parkPhysicsProps.values()].filter(other => other !== prop && other.activity === 'pond');
+            const slot = swimmers.length;
+            prop.activity = 'pond';
+            prop.resting = false;
+            prop.swimAnchorX = pond.left - stageRect.left + pond.width * (.3 + (slot % 3) * .22) - prop.width / 2;
+            prop.swimAnchorY = pond.top - stageRect.top + pond.height * (.48 + Math.floor(slot / 3) * .22) - prop.height / 2;
+            prop.swimPhase = slot * 1.7;
+            prop.element.classList.add('is-riding', 'is-swimming');
+            showParkActivity(`${name} is paddling in the garden pond!`);
+            requestParkPhysicsFrame();
+        } else if (equipment.kind === 'treehouse') {
+            const visitors = [...parkPhysicsProps.values()].filter(other => other !== prop && other.activity === 'treehouse');
+            const slot = visitors.length;
+            prop.activity = 'treehouse';
+            prop.resting = true;
+            prop.x = equipment.rect.left - stageRect.left + 14 + (slot % 2) * 52;
+            prop.y = equipment.rect.top - stageRect.top + 28 + Math.floor(slot / 2) * 38;
+            prop.element.classList.add('is-in-treehouse');
             prop.element.style.left = `${prop.x}px`;
             prop.element.style.top = `${prop.y}px`;
-            showParkActivity(`${name} is zooming down the slide!`);
-            requestParkPhysicsFrame();
-        } else {
-            const balloon = document.querySelector('.park-balloon');
-            if (!balloon) return;
-            prop.balloonHomeX = Math.max(0, Math.min(stageRect.width - prop.width, equipment.centerX - stageRect.left - prop.width / 2));
-            prop.balloonHomeY = Math.max(0, equipment.top - stageRect.top - prop.height * .7);
-            prop.balloonStartTime = performance.now();
-            prop.balloonUntil = prop.balloonStartTime + 3200;
+            equipment.element.classList.add('is-occupied');
+            saveParkFrogPosition(prop);
+            showParkActivity(`${name} climbed into the treehouse! Drag to bring them back out.`);
+        } else if (equipment.kind === 'balloon') {
+            prop.activity = 'balloon';
             prop.resting = false;
+            prop.balloonOffsetX = 29;
+            prop.balloonOffsetY = 76;
             prop.element.classList.add('is-riding');
-            balloon.classList.add('is-carrying');
-            prop.element.style.left = `${prop.balloonHomeX}px`;
-            prop.element.style.top = `${prop.balloonHomeY}px`;
-            showParkActivity(`${name} is off on a balloon ride!`);
-            requestParkPhysicsFrame();
+            equipment.element.closest('.park-balloon')?.classList.add('is-carrying');
+            positionParkBalloon(true);
+            showParkActivity(`${name} hopped aboard! Steer the balloon with the arrow buttons.`);
         }
+        if (['bench', 'slide', 'balloon'].includes(equipment.kind)) {
+            playTransientAnimation(equipment.element, 'is-used');
+        }
+        saveParkFrogPosition(prop);
     }
 
     function requestParkPhysicsFrame() {
@@ -3700,77 +3943,89 @@
         const bounds = stage.getBoundingClientRect();
         const delta = parkPhysicsLastFrame ? Math.min((timestamp - parkPhysicsLastFrame) / 1000, 0.04) : 1 / 60;
         const floorTop = bounds.height * 0.88;
-        const platforms = [...stage.querySelectorAll('.park-platform')].map(element => {
+        const platforms = [...stage.querySelectorAll('.park-bench')].map(element => {
             const rect = element.getBoundingClientRect();
             return {
                 left: rect.left - bounds.left,
                 right: rect.right - bounds.left,
-                top: rect.top - bounds.top + (element.classList.contains('park-swing') ? rect.height * 0.86 : 0),
-                inset: element.classList.contains('park-swing') ? rect.width * 0.27 : 0,
+                top: rect.top - bounds.top,
                 element
             };
         });
         let moving = false;
         parkPhysicsLastFrame = timestamp;
 
+        if (parkBalloonTour) {
+            const balloon = stage.querySelector('.park-balloon');
+            if (balloon) {
+                const groundY = floorTop - balloon.offsetHeight;
+                const route = [
+                    [bounds.width * .72, groundY],
+                    [bounds.width * .88 - balloon.offsetWidth, bounds.height * .2],
+                    [bounds.width * .5, bounds.height * .08],
+                    [bounds.width * .08, bounds.height * .23],
+                    [0, bounds.height * .58],
+                    [bounds.width * .72, groundY]
+                ];
+                const routeDuration = 19_200;
+                const progress = ((timestamp - parkBalloonTourStartedAt) % routeDuration) / routeDuration * (route.length - 1);
+                const leg = Math.floor(progress);
+                const legProgress = progress - leg;
+                parkBalloonX = route[leg][0] + (route[leg + 1][0] - route[leg][0]) * legProgress;
+                parkBalloonY = route[leg][1] + (route[leg + 1][1] - route[leg][1]) * legProgress;
+                positionParkBalloon(false);
+                moving = true;
+            }
+        }
+
         parkPhysicsProps.forEach(prop => {
             if (prop.dragging) {
                 moving = true;
                 return;
             }
-            if (prop.swingUntil) {
+            if (prop.activity === 'bench' || prop.activity === 'treehouse') return;
+            if (prop.activity === 'swing') {
                 const swing = stage.querySelector('.park-swing');
-                if (timestamp < prop.swingUntil) {
-                    prop.x = Math.max(0, Math.min(bounds.width - prop.width,
-                        prop.swingHomeX + Math.sin(timestamp / 150) * 28));
-                    prop.y = prop.swingSeatY + Math.abs(Math.sin(timestamp / 150)) * 6;
+                if (swing) {
+                    const angle = PARK_REDUCE_MOTION ? 0 : Math.sin(timestamp / 340 + (prop.swingPhase || 0)) * .34;
+                    const scaleX = prop.swingScale || 1;
+                    const scaleY = prop.swingScale || 1;
+                    swing.style.setProperty('--swing-angle', `${angle}rad`);
+                    prop.x = prop.swingAnchorX + Math.sin(angle) * prop.swingLength * scaleX - prop.width / 2;
+                    prop.y = prop.swingAnchorY + Math.cos(angle) * prop.swingLength * scaleY - prop.height + 8;
+                    prop.element.style.setProperty('--swing-angle', `${angle}rad`);
                     prop.element.style.left = `${prop.x}px`;
                     prop.element.style.top = `${prop.y}px`;
-                    parkFrogPositions.set(prop.id, { x: prop.x, y: prop.y });
-                    moving = true;
+                    moving ||= !PARK_REDUCE_MOTION;
                     return;
                 }
-                prop.swingUntil = 0;
-                if (swing) swing.classList.remove('is-swinging');
-                prop.element.classList.remove('is-riding');
-                prop.resting = false;
-                prop.vy = 85;
             }
-            if (prop.balloonUntil) {
-                const balloon = stage.querySelector('.park-balloon');
-                if (timestamp < prop.balloonUntil) {
-                    const rideProgress = (timestamp - prop.balloonStartTime) / 1000;
-                    prop.x = Math.max(0, Math.min(bounds.width - prop.width,
-                        prop.balloonHomeX + Math.sin(rideProgress * 2.5) * 10));
-                    prop.y = Math.max(8, prop.balloonHomeY - rideProgress * 17);
-                    prop.element.style.left = `${prop.x}px`;
-                    prop.element.style.top = `${prop.y}px`;
-                    parkFrogPositions.set(prop.id, { x: prop.x, y: prop.y });
-                    moving = true;
-                    return;
-                }
-                prop.balloonUntil = 0;
-                if (balloon) balloon.classList.remove('is-carrying');
-                prop.element.classList.remove('is-riding');
-                prop.resting = false;
-                prop.vy = 40;
+            if (prop.activity === 'balloon') return;
+            if (prop.activity === 'pond') {
+                const swimTime = PARK_REDUCE_MOTION ? 0 : timestamp / 850 + prop.swimPhase;
+                prop.x = prop.swimAnchorX + Math.sin(swimTime) * 9;
+                prop.y = prop.swimAnchorY + Math.cos(swimTime * .75) * 3;
+                prop.element.style.left = `${prop.x}px`;
+                prop.element.style.top = `${prop.y}px`;
+                moving ||= !PARK_REDUCE_MOTION;
+                return;
             }
-            if (prop.slideUntil) {
-                if (timestamp < prop.slideUntil) {
-                    prop.x = Math.min(bounds.width - prop.width, prop.x + prop.slideVx * delta);
-                    prop.y = Math.min(bounds.height - prop.height, prop.y + prop.slideVy * delta);
-                    prop.element.style.left = `${prop.x}px`;
-                    prop.element.style.top = `${prop.y}px`;
-                    parkFrogPositions.set(prop.id, { x: prop.x, y: prop.y });
-                    moving = true;
-                    return;
+            if (prop.activity === 'slide') {
+                const cycleTime = (timestamp - prop.slideStartedAt) % 2_300;
+                let progress = 0;
+                let hop = 0;
+                if (!PARK_REDUCE_MOTION && cycleTime < 950) progress = cycleTime / 950;
+                else if (!PARK_REDUCE_MOTION && cycleTime < 1_200) progress = 1;
+                else if (!PARK_REDUCE_MOTION && cycleTime < 1_700) {
+                    progress = 1 - (cycleTime - 1_200) / 500;
+                    hop = Math.sin((cycleTime - 1_200) / 500 * Math.PI) * 20;
                 }
-                prop.slideUntil = 0;
-                const slide = stage.querySelector('.park-slide');
-                if (slide) slide.classList.remove('is-sliding');
-                prop.element.classList.remove('is-riding');
-                prop.resting = false;
-                prop.vy = 260;
+                prop.x = prop.slideStartX + (prop.slideEndX - prop.slideStartX) * progress;
+                prop.y = prop.slideStartY + (prop.slideEndY - prop.slideStartY) * progress - hop;
+                prop.element.style.left = `${prop.x}px`;
+                prop.element.style.top = `${prop.y}px`;
+                moving ||= !PARK_REDUCE_MOTION;
+                return;
             }
             if (prop.resting) return;
             const previousBottom = prop.y + prop.height;
@@ -3791,19 +4046,14 @@
 
             let landingY = floorTop;
             const overlapsPlatform = platforms.find(platform =>
-                prop.x + prop.width * 0.78 > platform.left + platform.inset &&
-                prop.x + prop.width * 0.22 < platform.right - platform.inset &&
+                prop.x + prop.width * 0.78 > platform.left &&
+                prop.x + prop.width * 0.22 < platform.right &&
                 previousBottom <= platform.top + 10 &&
                 prop.y + prop.height >= platform.top
             );
             if (overlapsPlatform) landingY = Math.min(landingY, overlapsPlatform.top);
             if (prop.y + prop.height >= landingY) {
                 if (Math.abs(prop.vy) > 95) playTransientAnimation(prop.element, 'is-bounced');
-                if (overlapsPlatform && overlapsPlatform.element.classList.contains('park-bench')) {
-                    prop.element.classList.add('is-seated');
-                } else {
-                    prop.element.classList.remove('is-seated');
-                }
                 prop.y = landingY - prop.height;
                 prop.vy = Math.abs(prop.vy) * 0.22;
                 prop.vx *= 0.78;
@@ -3811,6 +4061,7 @@
                     prop.vy = 0;
                     prop.vx = 0;
                     prop.resting = true;
+                    if (overlapsPlatform) assignParkBenchSeat(prop, overlapsPlatform.element, bounds);
                 }
             }
             if (!prop.resting) {
@@ -3820,7 +4071,7 @@
             }
             prop.element.style.left = `${prop.x}px`;
             prop.element.style.top = `${prop.y}px`;
-            parkFrogPositions.set(prop.id, { x: prop.x, y: prop.y });
+            saveParkFrogPosition(prop);
         });
         if (moving) requestParkPhysicsFrame();
     }
@@ -3829,8 +4080,6 @@
         if (parkPhysicsFrame) cancelAnimationFrame(parkPhysicsFrame);
         parkPhysicsFrame = 0;
         parkPhysicsLastFrame = 0;
-        clearTimeout(parkActivityTimer);
-        parkActivityTimer = 0;
         document.querySelectorAll('.park-swing.is-swinging, .park-slide.is-sliding, .park-balloon.is-carrying')
             .forEach(element => element.classList.remove('is-swinging', 'is-sliding', 'is-carrying'));
         parkPhysicsProps.clear();
