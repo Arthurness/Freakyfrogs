@@ -142,30 +142,60 @@
             background: repeating-linear-gradient(90deg, #92400e 0 44px, #78350f 44px 48px);
             box-shadow: inset 0 12px 18px rgba(255,255,255,.12);
         }
+        #cafe-counter::before {
+            content: ""; position: absolute; top: -19px; left: -5px; right: -5px; height: 14px;
+            border: 4px solid #78350f; border-radius: 10px;
+            background: linear-gradient(#fde68a, #f59e0b);
+            box-shadow: 0 5px 0 rgba(69, 26, 3, .4);
+        }
         .cafe-counter-label {
             position: absolute; top: 8%; left: 50%; transform: translateX(-50%);
             color: #fef3c7; font-size: 1.15rem; text-shadow: 0 2px 2px #451a03;
+            pointer-events: none;
         }
         .cafe-keeper-avatar {
-            position: absolute; left: 50%; bottom: 22%; width: 104px; height: 104px;
-            transform: translateX(-50%); filter: drop-shadow(0 5px 4px rgba(0,0,0,.3));
+            width: 86px; height: 86px; filter: drop-shadow(0 5px 4px rgba(0,0,0,.3));
         }
-        .cafe-counter-activity {
-            position: absolute; z-index: 2; bottom: 9%; width: min(140px, 24%);
-            min-height: 54px; padding: 6px; border: 3px solid #fef3c7; border-radius: 14px;
-            background: linear-gradient(#a16207, #78350f); color: #fef3c7;
-            box-shadow: 0 4px 0 #451a03; font-weight: 700; line-height: 1.05;
-            pointer-events: auto; cursor: pointer;
+        #cafe-physics-layer { position: absolute; inset: 0; z-index: 12; pointer-events: none; }
+        .cafe-physics-prop {
+            position: absolute; z-index: 1; display: flex; flex-direction: column;
+            align-items: center; justify-content: center; gap: 2px;
+            border: 3px solid #78350f; border-radius: 18px;
+            background: linear-gradient(#fef3c7, #fbbf24); color: #451a03;
+            box-shadow: 0 7px 0 rgba(69, 26, 3, .55), 0 9px 16px rgba(28,25,23,.3);
+            text-align: center; font-family: inherit; font-weight: 700; line-height: 1.05;
+            pointer-events: auto; touch-action: none; user-select: none; cursor: grab;
+            will-change: left, top;
         }
-        .cafe-counter-activity:disabled { opacity: .58; cursor: default; }
-        .cafe-counter-activity:hover:not(:disabled) { transform: translateY(-2px); background: linear-gradient(#b45309, #92400e); }
-        .cafe-counter-activity:active:not(:disabled) { transform: translateY(2px); }
-        .cafe-counter-activity span, .cafe-counter-activity small { display: block; }
-        .cafe-counter-activity small { margin-top: 4px; font-size: .72rem; font-weight: 400; }
-        .cafe-tip-jar { left: 3%; }
-        .cafe-takeaway { right: 3%; }
+        .cafe-physics-prop:hover { filter: brightness(1.08); }
+        .cafe-physics-prop.is-held { z-index: 20; cursor: grabbing; transform: scale(1.08) rotate(-3deg); }
+        .cafe-physics-prop.is-unavailable { opacity: .65; }
+        .cafe-physics-prop small { max-width: 100%; font-size: .68rem; font-weight: 400; }
+        .cafe-tip-prop, .cafe-takeaway-prop { width: 108px; min-height: 92px; padding: 7px; }
+        .cafe-tip-jar-art {
+            position: relative; display: block; width: 42px; height: 44px;
+            border: 3px solid #78350f; border-radius: 8px 8px 13px 13px;
+            background: linear-gradient(90deg, rgba(255,255,255,.8), rgba(125,211,252,.6) 35%, rgba(255,255,255,.55));
+            box-shadow: inset 0 -7px rgba(161,98,7,.28);
+        }
+        .cafe-tip-jar-art::before {
+            content: ""; position: absolute; top: -8px; left: 6px; right: 6px; height: 6px;
+            border: 2px solid #78350f; border-radius: 5px; background: #f59e0b;
+        }
+        .cafe-tip-jar-art::after {
+            content: "🪙"; position: absolute; left: 5px; right: 5px; bottom: 2px;
+            font-size: 1.2rem; line-height: 1;
+        }
+        .cafe-takeaway-art { font-size: 2rem; line-height: 1; }
+        .cafe-keeper-prop {
+            width: 112px; min-height: 116px; padding: 5px;
+            border: 0; background: transparent; box-shadow: none; color: #fff7ed;
+            text-shadow: 0 2px 3px #451a03;
+        }
+        .cafe-keeper-prop:hover { filter: drop-shadow(0 4px 5px rgba(69,26,3,.4)); }
+        .cafe-keeper-prop small { font-size: .8rem; font-weight: 700; }
         .cafe-world-board {
-            position: absolute; z-index: 1; bottom: 7%; width: min(245px, 42vw); min-height: 92px;
+            position: absolute; z-index: 30; bottom: 7%; width: min(245px, 42vw); min-height: 92px;
             padding: 12px; border: 5px solid #78350f; border-radius: 18px;
             background: linear-gradient(#fef3c7, #fcd34d); color: #451a03;
             box-shadow: 0 9px 0 rgba(69, 26, 3, .4), 0 15px 25px rgba(28,25,23,.25);
@@ -177,7 +207,7 @@
         .cafe-expedition-board { left: max(4%, calc(50% - 360px)); }
         .cafe-shop-board { right: max(4%, calc(50% - 360px)); }
         .cafe-exit-board {
-            position: absolute; z-index: 2; top: 18px; left: 18px; padding: 9px 16px;
+            position: absolute; z-index: 30; top: 18px; left: 18px; padding: 9px 16px;
             border: 3px solid #fef3c7; border-radius: 999px; background: #78350f;
             color: #fef3c7; font-weight: 700; pointer-events: auto;
         }
@@ -188,7 +218,7 @@
             .cafe-sign { top: -47px; font-size: 1.2rem; }
             .cafe-window { top: 72px; height: 31%; min-height: 72px; border-width: 5px; }
             .cafe-window-plant { font-size: 2rem; }
-            .cafe-keeper-avatar { width: 82px; height: 82px; }
+            .cafe-keeper-avatar { width: 70px; height: 70px; }
             .cafe-world-board { bottom: 8%; width: 43vw; min-height: 88px; padding: 8px 5px; }
             .cafe-world-board strong { font-size: 1.05rem; }
             .cafe-world-board span { font-size: .78rem; }
@@ -196,8 +226,9 @@
             .cafe-shop-board { right: 3%; }
             .cafe-counter-label { top: 5%; font-size: .85rem; }
             .cafe-exit-board { top: 10px; left: 10px; }
-            .cafe-counter-activity { bottom: 7%; width: 27%; min-height: 48px; padding: 4px; font-size: .75rem; }
-            .cafe-counter-activity small { font-size: .58rem; }
+            .cafe-physics-prop small { font-size: .58rem; }
+            .cafe-tip-prop, .cafe-takeaway-prop { width: 88px; min-height: 82px; padding: 5px; }
+            .cafe-keeper-prop { width: 90px; min-height: 100px; }
         }
         .cafe-lantern-glow {
             position: absolute; width: 18px; height: 18px; border-radius: 50%;
@@ -526,15 +557,22 @@
         <div class="cafe-window cafe-window-left"><span class="cafe-window-plant">🪴</span></div>
         <div class="cafe-window cafe-window-right"><span class="cafe-window-plant">🌼</span></div>
         <div id="cafe-counter" class="cafe-counter">
-            <div id="cafe-keeper-avatar" class="cafe-keeper-avatar" aria-hidden="true"></div>
             <span class="cafe-counter-label">Fresh lily tea · made with care</span>
-            <button id="cafe-tip-button" class="cafe-counter-activity cafe-tip-jar" onclick="claimCafeTips()" aria-label="Collect tips from cafe visitors">
-                <span>🫙 Tip Jar</span><small id="cafe-tip-status">Ready · tap for tips</small>
-            </button>
-            <button id="cafe-takeaway-button" class="cafe-counter-activity cafe-takeaway" onclick="orderCafeTakeaway()" aria-label="Order a takeaway drink for a Ribbit boost">
-                <span>🥤 Takeaway</span><small id="cafe-takeaway-status">8,000 · 2× for 5 min</small>
-            </button>
         </div>
+    </div>
+    <div id="cafe-physics-layer" aria-label="Drag the cafe objects around">
+        <button type="button" id="cafe-tip-button" class="cafe-physics-prop cafe-tip-prop" onclick="handleCafePhysicalClick(event, 'tips')" aria-label="Tip jar. Drag or flick it to collect tips.">
+            <span class="cafe-tip-jar-art" aria-hidden="true"></span>
+            <span>Tip Jar</span><small id="cafe-tip-status">Ready · tap or flick</small>
+        </button>
+        <button type="button" id="cafe-takeaway-button" class="cafe-physics-prop cafe-takeaway-prop" onclick="handleCafePhysicalClick(event, 'takeaway')" aria-label="Takeaway cup. Drag it around, or tap to purchase a five-minute boost.">
+            <span class="cafe-takeaway-art" aria-hidden="true">🥤</span>
+            <span>Takeaway</span><small id="cafe-takeaway-status">8,000 · 2× for 5 min</small>
+        </button>
+        <button type="button" id="cafe-keeper-prop" class="cafe-physics-prop cafe-keeper-prop" onclick="handleCafePhysicalClick(event, 'keeper')" aria-label="Cafe keeper. Drag to move the frog.">
+            <span id="cafe-keeper-avatar" class="cafe-keeper-avatar" aria-hidden="true"></span>
+            <small>Barista Bean</small>
+        </button>
     </div>
     <button class="cafe-world-board cafe-expedition-board" onclick="openCafeExpeditions()">
         <strong>🗺️ Expedition Board</strong>
@@ -1022,6 +1060,9 @@
     const CAFE_TIP_COOLDOWN_MS = 60_000;
     const CAFE_TAKEAWAY_COST = 8_000;
     const CAFE_TAKEAWAY_DURATION_MS = 5 * 60_000;
+    const cafePhysicsProps = new Map();
+    let cafePhysicsFrame = 0;
+    let cafePhysicsLastFrame = 0;
 
     function getSpeciesOrnamentsSvg(type) {
         const index = FROG_SIGNATURE_INDEX.get(type.id) ?? 0;
@@ -1315,14 +1356,20 @@
         const tipButton = document.getElementById('cafe-tip-button');
         const tipStatus = document.getElementById('cafe-tip-status');
         const tipSeconds = Math.ceil(Math.max(0, state.cafeTipReadyAt - now) / 1000);
-        if (tipButton) tipButton.disabled = !state.cafeMode || tipSeconds > 0;
-        if (tipStatus) tipStatus.innerText = tipSeconds > 0 ? `Next tip in ${tipSeconds}s` : 'Ready · tap for tips';
+        if (tipButton) {
+            const unavailable = !state.cafeMode || tipSeconds > 0;
+            tipButton.setAttribute('aria-disabled', String(unavailable));
+            tipButton.classList.toggle('is-unavailable', unavailable);
+        }
+        if (tipStatus) tipStatus.innerText = tipSeconds > 0 ? `Next tip in ${tipSeconds}s` : 'Ready · tap or flick';
 
         const takeawayButton = document.getElementById('cafe-takeaway-button');
         const takeawayStatus = document.getElementById('cafe-takeaway-status');
         const treatSeconds = Math.ceil(Math.max(0, state.cafeTreatUntil - now) / 1000);
         if (takeawayButton) {
-            takeawayButton.disabled = !state.cafeMode || treatSeconds > 0 || state.ribbits < CAFE_TAKEAWAY_COST;
+            const unavailable = !state.cafeMode || treatSeconds > 0 || state.ribbits < CAFE_TAKEAWAY_COST;
+            takeawayButton.setAttribute('aria-disabled', String(unavailable));
+            takeawayButton.classList.toggle('is-unavailable', unavailable);
         }
         if (takeawayStatus) {
             takeawayStatus.innerText = treatSeconds > 0
@@ -2408,7 +2455,9 @@
             startCafeEcosystem();
             spawnCafeLights();
             setupCafeScene();
+            setupCafePhysics();
         } else {
+            stopCafePhysics();
             if (shopModal) shopModal.style.display = 'none';
             const expeditionsModal = document.getElementById('expeditions-modal');
             if (expeditionsModal) expeditionsModal.style.display = 'none';
@@ -2424,6 +2473,202 @@
         const avatar = document.getElementById('cafe-keeper-avatar');
         const barista = ALL_FROG_TYPES.find(type => type.id === 2001);
         if (avatar && barista) avatar.innerHTML = getFrogSVG(barista, 'top_hat');
+    }
+
+    function setupCafePhysics() {
+        const scene = document.getElementById('cafe-scene');
+        const counter = document.getElementById('cafe-counter');
+        if (!scene || !counter) return;
+        const sceneRect = scene.getBoundingClientRect();
+        const counterRect = counter.getBoundingClientRect();
+        if (!sceneRect.width || !sceneRect.height) return;
+
+        cafePhysicsProps.clear();
+        [
+            { id: 'cafe-tip-button', barPosition: 0.18 },
+            { id: 'cafe-keeper-prop', barPosition: 0.5 },
+            { id: 'cafe-takeaway-button', barPosition: 0.82 }
+        ].forEach(({ id, barPosition }) => {
+            const element = document.getElementById(id);
+            if (!element) return;
+            const width = element.offsetWidth || 108;
+            const height = element.offsetHeight || 100;
+            const prop = {
+                element, width, height,
+                x: counterRect.left - sceneRect.left + counterRect.width * barPosition - width / 2,
+                y: counterRect.top - sceneRect.top - height + 5,
+                vx: 0, vy: 0, dragging: false, resting: true, moved: false,
+                pointerId: null, offsetX: 0, offsetY: 0,
+                startX: 0, startY: 0, lastX: 0, lastY: 0, lastTime: 0
+            };
+            cafePhysicsProps.set(id, prop);
+            element.style.left = `${prop.x}px`;
+            element.style.top = `${prop.y}px`;
+            if (element.dataset.cafePhysicsBound === 'true') return;
+            element.dataset.cafePhysicsBound = 'true';
+            element.addEventListener('pointerdown', startCafePropDrag);
+            element.addEventListener('pointermove', moveCafeProp);
+            element.addEventListener('pointerup', endCafePropDrag);
+            element.addEventListener('pointercancel', cancelCafePropDrag);
+        });
+        cafePhysicsLastFrame = 0;
+    }
+
+    function startCafePropDrag(event) {
+        if (!state.cafeMode || (event.pointerType === 'mouse' && event.button !== 0)) return;
+        const prop = cafePhysicsProps.get(event.currentTarget.id);
+        const scene = document.getElementById('cafe-scene');
+        if (!prop || !scene) return;
+        const sceneRect = scene.getBoundingClientRect();
+        prop.dragging = true;
+        prop.resting = false;
+        prop.moved = false;
+        prop.pointerId = event.pointerId;
+        prop.offsetX = event.clientX - sceneRect.left - prop.x;
+        prop.offsetY = event.clientY - sceneRect.top - prop.y;
+        prop.startX = event.clientX;
+        prop.startY = event.clientY;
+        prop.lastX = event.clientX;
+        prop.lastY = event.clientY;
+        prop.lastTime = event.timeStamp;
+        prop.vx = 0;
+        prop.vy = 0;
+        event.currentTarget.classList.add('is-held');
+        event.currentTarget.setPointerCapture(event.pointerId);
+    }
+
+    function moveCafeProp(event) {
+        const prop = cafePhysicsProps.get(event.currentTarget.id);
+        const scene = document.getElementById('cafe-scene');
+        if (!prop || !prop.dragging || prop.pointerId !== event.pointerId || !scene) return;
+        const sceneRect = scene.getBoundingClientRect();
+        const deltaMs = Math.max(8, event.timeStamp - prop.lastTime);
+        const dx = event.clientX - prop.lastX;
+        const dy = event.clientY - prop.lastY;
+        prop.moved ||= Math.hypot(event.clientX - prop.startX, event.clientY - prop.startY) > 6;
+        prop.vx = Math.max(-1500, Math.min(1500, dx / deltaMs * 1000));
+        prop.vy = Math.max(-1500, Math.min(1500, dy / deltaMs * 1000));
+        prop.lastX = event.clientX;
+        prop.lastY = event.clientY;
+        prop.lastTime = event.timeStamp;
+        prop.x = Math.max(0, Math.min(sceneRect.width - prop.width, event.clientX - sceneRect.left - prop.offsetX));
+        prop.y = Math.max(0, Math.min(sceneRect.height - prop.height, event.clientY - sceneRect.top - prop.offsetY));
+        prop.element.style.left = `${prop.x}px`;
+        prop.element.style.top = `${prop.y}px`;
+        if (prop.moved) event.preventDefault();
+    }
+
+    function endCafePropDrag(event) {
+        finishCafePropDrag(event, true);
+    }
+
+    function cancelCafePropDrag(event) {
+        finishCafePropDrag(event, false);
+    }
+
+    function finishCafePropDrag(event, allowFlick) {
+        const prop = cafePhysicsProps.get(event.currentTarget.id);
+        if (!prop || !prop.dragging || prop.pointerId !== event.pointerId) return;
+        prop.dragging = false;
+        prop.pointerId = null;
+        prop.element.classList.remove('is-held');
+        prop.element.dataset.suppressClickUntil = prop.moved ? String(Date.now() + 350) : '0';
+        if (allowFlick && prop.element.id === 'cafe-tip-button' && prop.moved && Math.hypot(prop.vx, prop.vy) > 500) {
+            claimCafeTips();
+        }
+        requestCafePhysicsFrame();
+    }
+
+    function handleCafePhysicalClick(event, action) {
+        const suppressUntil = Number(event.currentTarget.dataset.suppressClickUntil) || 0;
+        if (Date.now() < suppressUntil) {
+            event.preventDefault();
+            return;
+        }
+        if (action === 'tips') claimCafeTips();
+        else if (action === 'takeaway') orderCafeTakeaway();
+        else if (action === 'keeper') showToast('☕ Bean Hopper says: welcome in!');
+    }
+
+    function requestCafePhysicsFrame() {
+        if (state.cafeMode && !cafePhysicsFrame) {
+            cafePhysicsFrame = requestAnimationFrame(updateCafePhysics);
+        }
+    }
+
+    function updateCafePhysics(timestamp) {
+        cafePhysicsFrame = 0;
+        if (!state.cafeMode) return;
+        const scene = document.getElementById('cafe-scene');
+        const counter = document.getElementById('cafe-counter');
+        if (!scene || !counter) return;
+        const sceneRect = scene.getBoundingClientRect();
+        const counterRect = counter.getBoundingClientRect();
+        const delta = cafePhysicsLastFrame ? Math.min((timestamp - cafePhysicsLastFrame) / 1000, 0.04) : 1 / 60;
+        const barY = counterRect.top - sceneRect.top + 5;
+        const barLeft = counterRect.left - sceneRect.left;
+        const barRight = barLeft + counterRect.width;
+        const floorY = sceneRect.height - 12;
+        let moving = false;
+        cafePhysicsLastFrame = timestamp;
+
+        cafePhysicsProps.forEach(prop => {
+            if (prop.dragging) {
+                moving = true;
+                return;
+            }
+            if (prop.resting) return;
+
+            const previousBottom = prop.y + prop.height;
+            prop.vy += 1400 * delta;
+            prop.x += prop.vx * delta;
+            prop.y += prop.vy * delta;
+            if (prop.x < 0) {
+                prop.x = 0;
+                prop.vx = Math.abs(prop.vx) * 0.55;
+            } else if (prop.x + prop.width > sceneRect.width) {
+                prop.x = sceneRect.width - prop.width;
+                prop.vx = -Math.abs(prop.vx) * 0.55;
+            }
+
+            const overlapsBar = prop.x + prop.width > barLeft && prop.x < barRight;
+            if (overlapsBar && previousBottom <= barY && prop.y + prop.height >= barY) {
+                prop.y = barY - prop.height;
+                prop.vy = Math.abs(prop.vy) * 0.34;
+                prop.vx *= 0.72;
+                if (prop.vy < 70 && Math.abs(prop.vx) < 14) {
+                    prop.vy = 0;
+                    prop.vx = 0;
+                    prop.resting = true;
+                }
+            } else if (prop.y + prop.height >= floorY) {
+                prop.y = floorY - prop.height;
+                prop.vy = Math.abs(prop.vy) * 0.3;
+                prop.vx *= 0.8;
+                if (prop.vy < 70 && Math.abs(prop.vx) < 14) {
+                    prop.vy = 0;
+                    prop.vx = 0;
+                    prop.resting = true;
+                }
+            }
+
+            if (!prop.resting) {
+                prop.vx *= Math.pow(0.985, delta * 60);
+                if (Math.abs(prop.vx) < 5) prop.vx = 0;
+                moving ||= Math.abs(prop.vx) > 5 || Math.abs(prop.vy) > 5;
+            }
+            prop.element.style.left = `${prop.x}px`;
+            prop.element.style.top = `${prop.y}px`;
+        });
+
+        if (moving) requestCafePhysicsFrame();
+    }
+
+    function stopCafePhysics() {
+        if (cafePhysicsFrame) cancelAnimationFrame(cafePhysicsFrame);
+        cafePhysicsFrame = 0;
+        cafePhysicsLastFrame = 0;
+        cafePhysicsProps.clear();
     }
 
     function spawnCafeLights() {
