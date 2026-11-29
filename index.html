@@ -263,6 +263,46 @@
             color: #fff7ed; font-size: .9rem; text-align: center; pointer-events: none;
             max-width: 94vw; white-space: normal;
         }
+        .cafe-guest-stand {
+            position: absolute; z-index: 15; left: 7%; bottom: 34%; width: 26%;
+            min-width: 150px; display: flex; align-items: center; gap: 8px; padding: 8px;
+            border: 4px solid #78350f; border-radius: 16px;
+            background: linear-gradient(145deg, #fef3c7, #fbbf24); color: #451a03;
+            box-shadow: 0 6px 0 rgba(69,26,3,.32); text-align: center;
+        }
+        .cafe-guest-avatar { width: 54px; height: 54px; flex: 0 0 54px; }
+        .cafe-guest-copy { min-width: 0; flex: 1; font-size: .75rem; line-height: 1.2; }
+        .cafe-guest-copy strong, .cafe-guest-copy span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .cafe-guest-stand button {
+            width: 100%; margin-top: 5px; padding: 5px; border: 2px solid #92400e;
+            border-radius: 9px; background: #166534; color: white; font-size: .68rem;
+            font-weight: 700; line-height: 1.15; cursor: pointer;
+        }
+        .cafe-guest-stand button:disabled { opacity: .5; cursor: not-allowed; }
+        .cafe-renovation-board {
+            position: absolute; z-index: 32; right: 2%; top: 29%; width: 158px; min-height: 106px;
+            padding: 9px; border: 5px solid #78350f; border-radius: 14px;
+            background: linear-gradient(#fef3c7, #fbbf24); color: #451a03;
+            box-shadow: 0 7px 0 rgba(69,26,3,.34); text-align: center; font-weight: 700;
+            transition: transform .16s ease, filter .16s ease;
+        }
+        .cafe-renovation-board:hover { transform: translateY(-2px); filter: brightness(1.08); }
+        .cafe-renovation-board:active { transform: translateY(2px) scale(.98); }
+        .cafe-renovation-board small { display: block; margin-top: 4px; font-size: .7rem; font-weight: 500; }
+        .cafe-building[data-cafe-tier="1"] { box-shadow: 0 22px 40px rgba(28,25,23,.4), inset 0 0 0 5px rgba(255,255,255,.2), 0 0 22px rgba(251,191,36,.4); }
+        .cafe-building[data-cafe-tier="2"] .cafe-roof { background: repeating-linear-gradient(90deg, #fef3c7 0 32px, #f97316 32px 64px); }
+        .cafe-building[data-cafe-tier="3"] .cafe-sign { background: linear-gradient(135deg,#fef3c7,#fde047,#fef3c7); }
+        .cafe-building[data-cafe-tier="4"] .cafe-window-plant { filter: drop-shadow(0 0 9px #fde047); }
+        .cafe-building[data-cafe-tier="5"] { border-color: #fbbf24; box-shadow: 0 22px 40px rgba(28,25,23,.4), inset 0 0 0 6px rgba(255,255,255,.3), 0 0 35px rgba(251,191,36,.55); }
+        .cafe-renovation-decor { position: absolute; z-index: 4; left: 50%; top: 5%; display: none; gap: 18px; transform: translateX(-50%); font-size: 1.65rem; }
+        .cafe-building[data-cafe-tier="6"] .cafe-renovation-decor,
+        .cafe-building[data-cafe-tier="7"] .cafe-renovation-decor,
+        .cafe-building[data-cafe-tier="8"] .cafe-renovation-decor,
+        .cafe-building[data-cafe-tier="9"] .cafe-renovation-decor,
+        .cafe-building[data-cafe-tier="10"] .cafe-renovation-decor { display: flex; }
+        .cafe-building[data-cafe-tier="8"] .cafe-renovation-decor,
+        .cafe-building[data-cafe-tier="9"] .cafe-renovation-decor,
+        .cafe-building[data-cafe-tier="10"] .cafe-renovation-decor { filter: drop-shadow(0 0 8px #fde047); }
         .cafe-pond-door {
             position: absolute; z-index: 30; top: 38%; left: max(10px, calc(50% - 470px));
             width: 112px; min-height: 145px; padding: 10px 6px;
@@ -603,6 +643,7 @@
             max-width: 75px; overflow: hidden; text-overflow: ellipsis;
             font-size: .72rem; line-height: 1; white-space: nowrap;
         }
+        .park-frog-bond { padding: 1px 5px; border-radius: 999px; background: rgba(69,26,3,.72); color: #fde68a; font-size: .58rem; line-height: 1.1; }
         .park-instructions {
             position: absolute; z-index: 50; bottom: 3%; left: 50%; transform: translateX(-50%);
             padding: 5px 14px; border-radius: 999px; background: rgba(20,83,45,.8);
@@ -690,6 +731,12 @@
             .cafe-pond-door { left: 2%; top: 45%; width: 82px; min-height: 112px; font-size: .95rem; }
             .cafe-pond-door::before { font-size: 1.7rem; }
             .cafe-activity-status { top: 70%; max-width: 94vw; font-size: .75rem; }
+            .cafe-guest-stand { left: 3%; bottom: 34%; width: 31%; min-width: 0; gap: 3px; padding: 4px; }
+            .cafe-guest-avatar { width: 38px; height: 38px; flex-basis: 38px; }
+            .cafe-guest-copy { font-size: .58rem; }
+            .cafe-guest-stand button { font-size: .55rem; padding: 4px 2px; }
+            .cafe-renovation-board { right: 2%; top: 26%; width: 82px; min-height: 78px; padding: 5px; border-width: 3px; font-size: .68rem; }
+            .cafe-renovation-board small { font-size: .56rem; }
             .park-header { top: 60px; font-size: 1rem; }
             .park-exit, .park-page-button { top: 10px; padding: 7px 10px; font-size: .85rem; }
             .park-page-button.previous { left: 105px; }
@@ -707,9 +754,10 @@
             .park-pond { left: -9%; bottom: 8%; width: 35%; height: 18%; }
             .park-treehouse { left: -16px; top: 36%; transform: scale(.72); transform-origin: top left; }
             .park-glow-counter { right: 2%; bottom: 8%; max-width: 46vw; padding: 6px 8px; font-size: .75rem; }
-            .park-frog { width: 50px; height: 58px; }
-            .park-frog .frog-sprite { width: 44px; height: 44px; }
-            .park-frog-name { font-size: .6rem; }
+            .park-frog { width: 42px; height: 48px; }
+            .park-frog .frog-sprite { width: 38px; height: 38px; }
+            .park-frog-name { max-width: 46px; font-size: .52rem; }
+            .park-frog-bond { font-size: .48rem; }
             .park-instructions { bottom: 1%; font-size: .75rem; max-width: 94vw; white-space: normal; }
             .park-activity { bottom: 8%; max-width: 90vw; font-size: .8rem; }
         }
@@ -1035,8 +1083,9 @@
     <div id="cafe-layer" class="absolute inset-0 pointer-events-none z-[5]"></div>
     <button class="cafe-exit-board" onclick="toggleCafe(false)">← Back to Pond</button>
     <button id="cafe-pond-door" class="cafe-pond-door" onclick="openFrogPond()">The Frog Garden</button>
-    <div class="cafe-building">
+    <div id="cafe-building" class="cafe-building">
         <div class="cafe-roof"></div>
+        <div class="cafe-renovation-decor" aria-hidden="true"><span>🪴</span><span>🎐</span><span>✨</span></div>
         <div class="cafe-sign">☕ Pond Cafe</div>
         <div class="cafe-window cafe-window-left"><span class="cafe-window-plant">🪴</span></div>
         <div class="cafe-window cafe-window-right"><span class="cafe-window-plant">🌼</span></div>
@@ -1048,6 +1097,15 @@
         </button>
         <div id="cafe-counter" class="cafe-counter">
             <span class="cafe-counter-label">Fresh lily tea · made with care</span>
+        </div>
+        <div class="cafe-guest-stand">
+            <div id="cafe-guest-avatar" class="cafe-guest-avatar" aria-hidden="true"></div>
+            <div class="cafe-guest-copy">
+                <strong>Frogfriend guest</strong>
+                <span id="cafe-guest-name">Invite a frog friend</span>
+                <button id="cafe-treat-button" type="button" onclick="serveCafeTreat()">Serve a lily tart</button>
+                <button id="cafe-guest-next" type="button" onclick="cycleCafeGuest()">Next guest</button>
+            </div>
         </div>
     </div>
     <div id="cafe-physics-layer" aria-label="Drag the cafe objects around">
@@ -1070,6 +1128,11 @@
     <button class="cafe-world-board cafe-shop-board" onclick="openCafeShop()">
         <strong>🐸 Cafe Frog Shop</strong>
         <span>Browse and adopt cafe-exclusive frogs</span>
+    </button>
+    <button id="cafe-renovation-board" class="cafe-renovation-board" type="button" onclick="upgradeCafe()">
+        🪵 Cafe Renovations
+        <small id="cafe-renovation-status">Tier 0 · first upgrade</small>
+        <small id="cafe-renovation-cost">25,000 Ribbits</small>
     </button>
     <div class="cafe-activity-status">
         <span>Drop a coin into the jar for tips or the cup for a boost</span><br>
@@ -1120,7 +1183,7 @@
     </div>
     <div id="park-activity" class="park-activity" aria-live="polite"></div>
     <div id="park-glow-counter" class="park-glow-counter" aria-live="polite"></div>
-    <div class="park-instructions">Drag frogs to the playground, or drag the balloon · it flies a garden route with a frog aboard!</div>
+    <div class="park-instructions">Tap a frog to bond · drag it to the playground · drag the balloon to set its route!</div>
 </div>
 
 <!-- CAFE FROG SHOP -->
@@ -1589,6 +1652,8 @@
         cafeTreatUntil: 0,
         cafeTipReadyAt: 0,
         cafeTreatActive: false,
+        cafeUpgrades: 0,
+        cafeFeaturedFrogId: null,
         gardenGlowReadyAt: 0,
         gardenGlowCollected: 0,
         expeditions: [
@@ -1599,6 +1664,9 @@
     };
 
     const FROG_SIGNATURE_INDEX = new Map(ALL_FROG_TYPES.map((frog, index) => [frog.id, index]));
+    const PARK_FROGS_PER_PAGE = 45;
+    const FROG_BOND_MAX_LEVEL = 10;
+    const FROG_BOND_COOLDOWN_MS = 4_000;
     const CAFE_TIP_COOLDOWN_MS = 60_000;
     const CAFE_TAKEAWAY_COST = 8_000;
     const CAFE_TAKEAWAY_DURATION_MS = 5 * 60_000;
@@ -1737,6 +1805,8 @@
         state.cafeTreatUntil = 0;
         state.cafeTipReadyAt = 0;
         state.cafeTreatActive = false;
+        state.cafeUpgrades = 0;
+        state.cafeFeaturedFrogId = null;
         state.gardenGlowReadyAt = 0;
         state.gardenGlowCollected = 0;
         state.evoGoal = 100;
@@ -1869,6 +1939,175 @@
         if (shopModal) shopModal.style.display = 'flex';
     }
 
+    function getProgressionScaledCost(baseCost) {
+        return Math.ceil(baseCost * Math.max(1, state.evoGoal / 10_000));
+    }
+
+    function getCafeFrogCost(type) {
+        return getProgressionScaledCost(type.cafeCost);
+    }
+
+    function getCafeTreatCost() {
+        return getProgressionScaledCost(5_000);
+    }
+
+    function getCafeUpgradeCost() {
+        return Math.ceil(getProgressionScaledCost(25_000) * Math.pow(1.8, state.cafeUpgrades));
+    }
+
+    function getFrogBondLevel(frog) {
+        return Math.max(0, Math.min(FROG_BOND_MAX_LEVEL, Math.floor(Number(frog.bondLevel) || 0)));
+    }
+
+    function getFrogBondXp(frog) {
+        return Math.max(0, Math.floor(Number(frog.bondXp) || 0));
+    }
+
+    function getFrogBondRequirement(level) {
+        return 3 + level * 2;
+    }
+
+    function earnFrogBond(frog, amount, source = 'park') {
+        if (!frog || getFrogBondLevel(frog) >= FROG_BOND_MAX_LEVEL) return false;
+        frog.bondLevel = getFrogBondLevel(frog);
+        frog.bondXp = getFrogBondXp(frog) + amount;
+        let reward = 0;
+        let leveledUp = false;
+        while (frog.bondLevel < FROG_BOND_MAX_LEVEL &&
+            frog.bondXp >= getFrogBondRequirement(frog.bondLevel)) {
+            frog.bondXp -= getFrogBondRequirement(frog.bondLevel);
+            frog.bondLevel++;
+            leveledUp = true;
+            reward += Math.max(100, Math.floor(state.evoGoal * .01 * frog.bondLevel));
+        }
+        if (reward > 0) gainRibbits(reward);
+        updateParkFrogBond(frog);
+        updateCafeGuest();
+        if (leveledUp) {
+            const message = `${frog.name || 'Your frog'} reached Bond Level ${frog.bondLevel}! +${Math.floor(reward).toLocaleString()} Ribbits`;
+            if (source === 'park') showParkActivity(message);
+            else showToast(`💛 ${message}`);
+        } else if (source === 'park') {
+            showParkActivity(`${frog.name || 'Your frog'} is happy you stopped to play! Bond ${frog.bondXp}/${getFrogBondRequirement(frog.bondLevel)}.`);
+        } else {
+            showToast(`💛 ${frog.name || 'Your frog'} loved the lily tart!`);
+        }
+        updateUI();
+        const compendium = document.getElementById('compendium-modal');
+        if (compendium && compendium.style.display === 'flex' && state.activeCompendiumTab === 'friends') {
+            renderCompendiumContent();
+        }
+        return true;
+    }
+
+    function bondWithParkFrog(prop) {
+        const frog = state.myFrogs.find(friend => friend.id === prop.id);
+        if (!frog) return;
+        if (getFrogBondLevel(frog) >= FROG_BOND_MAX_LEVEL) {
+            showParkActivity(`${frog.name || 'Your frog'} is your very best friend!`);
+            return;
+        }
+        const now = Date.now();
+        if ((frog.bondReadyAt || 0) > now) {
+            const seconds = Math.ceil((frog.bondReadyAt - now) / 1000);
+            showParkActivity(`${frog.name || 'Your frog'} wants to play again in ${seconds}s.`);
+            return;
+        }
+        frog.bondReadyAt = now + FROG_BOND_COOLDOWN_MS;
+        earnFrogBond(frog, 1, 'park');
+    }
+
+    function updateParkFrogBond(frog) {
+        const prop = parkPhysicsProps.get(frog.id);
+        if (!prop) return;
+        const level = getFrogBondLevel(frog);
+        const xp = getFrogBondXp(frog);
+        const needed = level >= FROG_BOND_MAX_LEVEL ? 0 : getFrogBondRequirement(level);
+        const badge = prop.element.querySelector('.park-frog-bond');
+        if (badge) {
+            badge.textContent = level ? `💛${level}` : '♡';
+            badge.title = level >= FROG_BOND_MAX_LEVEL ? 'Best friends!' : `Bond level ${level} · ${xp}/${needed}`;
+        }
+        prop.element.title = level >= FROG_BOND_MAX_LEVEL
+            ? `${frog.name || 'Frog'} · Best friends!`
+            : `${frog.name || 'Frog'} · Bond ${level} · ${xp}/${needed} · tap to play`;
+        prop.element.setAttribute('aria-label', `Tap to play with ${frog.name || 'your frog'}; bond level ${level}, ${xp} of ${needed} points`);
+    }
+
+    function updateCafeGuest() {
+        const avatar = document.getElementById('cafe-guest-avatar');
+        const name = document.getElementById('cafe-guest-name');
+        const treat = document.getElementById('cafe-treat-button');
+        const next = document.getElementById('cafe-guest-next');
+        if (!avatar || !name || !treat || !next) return;
+        if (!state.myFrogs.length) {
+            avatar.innerHTML = '';
+            delete avatar.dataset.frogSignature;
+            name.textContent = 'Invite your first frog';
+            treat.textContent = 'Catch a frog first';
+            treat.disabled = true;
+            next.disabled = true;
+            return;
+        }
+        let frog = state.myFrogs.find(friend => friend.id === state.cafeFeaturedFrogId);
+        if (!frog) {
+            frog = state.myFrogs[0];
+            state.cafeFeaturedFrogId = frog.id;
+        }
+        const type = ALL_FROG_TYPES.find(candidate => candidate.id === frog.typeId) || ALL_FROG_TYPES[0];
+        const level = getFrogBondLevel(frog);
+        const signature = `${frog.id}:${frog.typeId}:${frog.outfitId || 'none'}:${!!frog.isZelda}`;
+        if (avatar.dataset.frogSignature !== signature) {
+            avatar.innerHTML = getFrogSVG(type, frog.outfitId || 'none', frog.isZelda);
+            avatar.dataset.frogSignature = signature;
+        }
+        name.textContent = `${frog.name || type.species} · Bond ${level}`;
+        const cost = getCafeTreatCost();
+        treat.textContent = level >= FROG_BOND_MAX_LEVEL ? 'Best friends!' : `Lily tart · ${cost.toLocaleString()}`;
+        treat.disabled = !state.cafeMode || level >= FROG_BOND_MAX_LEVEL || state.ribbits < cost;
+        next.disabled = state.myFrogs.length < 2;
+        document.getElementById('cafe-building')?.setAttribute('data-cafe-tier', String(state.cafeUpgrades));
+    }
+
+    function cycleCafeGuest() {
+        if (state.myFrogs.length < 2) return;
+        const index = state.myFrogs.findIndex(frog => frog.id === state.cafeFeaturedFrogId);
+        state.cafeFeaturedFrogId = state.myFrogs[(index + 1) % state.myFrogs.length].id;
+        updateCafeGuest();
+    }
+
+    function serveCafeTreat() {
+        const frog = state.myFrogs.find(friend => friend.id === state.cafeFeaturedFrogId);
+        const cost = getCafeTreatCost();
+        if (!state.cafeMode || !frog || getFrogBondLevel(frog) >= FROG_BOND_MAX_LEVEL || state.ribbits < cost) return;
+        state.ribbits -= cost;
+        earnFrogBond(frog, 2, 'cafe');
+        updateUI();
+    }
+
+    function updateCafeRenovationBoard() {
+        const status = document.getElementById('cafe-renovation-status');
+        const costLabel = document.getElementById('cafe-renovation-cost');
+        const board = document.getElementById('cafe-renovation-board');
+        const tier = state.cafeUpgrades;
+        const maxTier = 10;
+        if (status) status.textContent = tier >= maxTier ? `All ${maxTier} upgrades complete!` : `Tier ${tier}/${maxTier} · +${(tier * 0.2).toFixed(1)}× cafe income`;
+        if (costLabel) costLabel.textContent = tier >= maxTier ? 'Fully renovated!' : `${getCafeUpgradeCost().toLocaleString()} Ribbits`;
+        if (board) board.disabled = !state.cafeMode || tier >= maxTier || state.ribbits < getCafeUpgradeCost();
+        document.getElementById('cafe-building')?.setAttribute('data-cafe-tier', String(tier));
+    }
+
+    function upgradeCafe() {
+        const maxTier = 10;
+        const cost = getCafeUpgradeCost();
+        if (!state.cafeMode || state.cafeUpgrades >= maxTier || state.ribbits < cost) return;
+        state.ribbits -= cost;
+        state.cafeUpgrades++;
+        state.cafeMult = 2 + state.cafeUpgrades * .2;
+        updateUI();
+        showToast(`🪵 Cafe renovated to tier ${state.cafeUpgrades}! Your cafe income is stronger.`);
+    }
+
     function closeCafeShop() {
         const shopModal = document.getElementById('cafe-shop-modal');
         if (shopModal) shopModal.style.display = 'none';
@@ -1881,12 +2120,13 @@
 
         ALL_FROG_TYPES.filter(type => type.isCafeExclusive).forEach(type => {
             const owned = state.myFrogs.some(frog => frog.typeId === type.id);
-            const affordable = state.ribbits >= type.cafeCost;
+            const cost = getCafeFrogCost(type);
+            const affordable = state.ribbits >= cost;
             const card = document.createElement('div');
             card.className = 'bg-amber-900/50 rounded-2xl p-3 border border-amber-300/30 flex items-center gap-3';
             const action = owned
                 ? '<span class="bg-emerald-700 text-white font-bold px-4 py-2 rounded-xl text-xs">Joined your pond</span>'
-                : `<button id="cafe-buy-${type.id}" onclick="buyCafeFrog(${type.id})" ${affordable ? '' : 'disabled'} class="bg-yellow-400 text-amber-950 disabled:opacity-40 disabled:cursor-not-allowed font-bold px-4 py-2 rounded-xl text-xs cursor-pointer pointer-events-auto">${type.cafeCost.toLocaleString()} 🐸</button>`;
+                : `<button id="cafe-buy-${type.id}" onclick="buyCafeFrog(${type.id})" ${affordable ? '' : 'disabled'} class="bg-yellow-400 text-amber-950 disabled:opacity-40 disabled:cursor-not-allowed font-bold px-4 py-2 rounded-xl text-xs cursor-pointer pointer-events-auto">${cost.toLocaleString()} 🐸</button>`;
             card.innerHTML = `
                 <div class="w-16 h-16 shrink-0">${getFrogSVG(type)}</div>
                 <div class="flex-1">
@@ -1905,8 +2145,15 @@
         if (balance) balance.innerText = Math.floor(state.ribbits).toLocaleString();
         ALL_FROG_TYPES.filter(type => type.isCafeExclusive).forEach(type => {
             const button = document.getElementById(`cafe-buy-${type.id}`);
-            if (button) button.disabled = state.ribbits < type.cafeCost;
+            if (button) {
+                const cost = getCafeFrogCost(type);
+                button.disabled = state.ribbits < cost;
+                const price = `${cost.toLocaleString()} 🐸`;
+                if (button.textContent !== price) button.textContent = price;
+            }
         });
+        updateCafeRenovationBoard();
+        updateCafeGuest();
     }
 
     function updateCafeCounterActivities() {
@@ -1922,7 +2169,7 @@
         const takeawayButton = document.getElementById('cafe-takeaway-button');
         const treatSeconds = Math.ceil(Math.max(0, state.cafeTreatUntil - now) / 1000);
         if (takeawayButton) {
-            const unavailable = !state.cafeMode || treatSeconds > 0 || state.ribbits < CAFE_TAKEAWAY_COST;
+            const unavailable = !state.cafeMode || treatSeconds > 0 || state.ribbits < getProgressionScaledCost(CAFE_TAKEAWAY_COST);
             takeawayButton.setAttribute('aria-disabled', String(unavailable));
             takeawayButton.classList.toggle('is-unavailable', unavailable);
         }
@@ -1931,9 +2178,22 @@
             const tipLabel = tipSeconds > 0 ? `Tips in ${tipSeconds}s` : 'Tips ready';
             const drinkLabel = treatSeconds > 0
                 ? `Boost ${Math.floor(treatSeconds / 60)}:${String(treatSeconds % 60).padStart(2, '0')}`
-                : `${CAFE_TAKEAWAY_COST.toLocaleString()} Ribbits · 2× for 5 min`;
+                : `${getProgressionScaledCost(CAFE_TAKEAWAY_COST).toLocaleString()} Ribbits · 2× for 5 min`;
             status.innerText = `${tipLabel} · Drink: ${drinkLabel}`;
         }
+        updateCafeRenovationBoard();
+        updateCafeGuest();
+    }
+
+    function updateWardrobePurchaseButtons() {
+        OUTFITS.forEach(outfit => {
+            const button = document.getElementById(`outfit-buy-${outfit.id}`);
+            if (!button) return;
+            const cost = getProgressionScaledCost(outfit.cost);
+            button.disabled = state.ribbits < cost;
+            const price = `${cost.toLocaleString()} 🐸`;
+            if (button.textContent !== price) button.textContent = price;
+        });
     }
 
     function claimCafeTips() {
@@ -1949,8 +2209,9 @@
     }
 
     function orderCafeTakeaway() {
-        if (!state.cafeMode || state.cafeTreatUntil > Date.now() || state.ribbits < CAFE_TAKEAWAY_COST) return false;
-        state.ribbits -= CAFE_TAKEAWAY_COST;
+        const cost = getProgressionScaledCost(CAFE_TAKEAWAY_COST);
+        if (!state.cafeMode || state.cafeTreatUntil > Date.now() || state.ribbits < cost) return false;
+        state.ribbits -= cost;
         state.cafeTreatUntil = Date.now() + CAFE_TAKEAWAY_DURATION_MS;
         updateUI();
         showToast('🥤 Takeaway ordered! Earn 2× Ribbits for 5 minutes.');
@@ -1960,9 +2221,10 @@
     function buyCafeFrog(typeId) {
         if (!state.cafeMode) return;
         const type = ALL_FROG_TYPES.find(frog => frog.id === typeId && frog.isCafeExclusive);
-        if (!type || state.myFrogs.some(frog => frog.typeId === type.id) || state.ribbits < type.cafeCost) return;
+        const cost = type ? getCafeFrogCost(type) : 0;
+        if (!type || state.myFrogs.some(frog => frog.typeId === type.id) || state.ribbits < cost) return;
 
-        state.ribbits -= type.cafeCost;
+        state.ribbits -= cost;
         let frogId = Date.now();
         while (state.myFrogs.some(frog => frog.id === frogId)) frogId++;
         state.myFrogs.push({
@@ -1970,7 +2232,9 @@
             typeId: type.id,
             name: type.species,
             padIndex: -1,
-            outfitId: 'none'
+            outfitId: 'none',
+            bondLevel: 0,
+            bondXp: 0
         });
         updateUI();
         renderCafeShop();
@@ -2131,6 +2395,7 @@
         OUTFITS.forEach(outfit => {
             const unlocked = state.unlockedOutfits.includes(outfit.id);
             const equipped = (frog.outfitId || 'none') === outfit.id;
+            const cost = getProgressionScaledCost(outfit.cost);
 
             const div = document.createElement('div');
             div.className = "bg-white/10 rounded-2xl p-3 border border-white/20 flex items-center gap-3";
@@ -2141,7 +2406,7 @@
             } else if (unlocked) {
                 btnHtml = `<button onclick="equipOutfit('${outfit.id}')" class="bg-yellow-400 text-emerald-950 font-bold px-4 py-2 rounded-xl text-xs hover:bg-yellow-300 cursor-pointer pointer-events-auto">Equip</button>`;
             } else {
-                btnHtml = `<button onclick="buyOutfit('${outfit.id}')" class="bg-yellow-500 text-green-950 font-bold px-4 py-2 rounded-xl text-xs hover:bg-yellow-400 cursor-pointer pointer-events-auto">${outfit.cost.toLocaleString()} 🐸</button>`;
+                btnHtml = `<button id="outfit-buy-${outfit.id}" onclick="buyOutfit('${outfit.id}')" ${state.ribbits < cost ? 'disabled' : ''} class="bg-yellow-500 text-green-950 disabled:opacity-40 font-bold px-4 py-2 rounded-xl text-xs hover:bg-yellow-400 cursor-pointer pointer-events-auto">${cost.toLocaleString()} 🐸</button>`;
             }
 
             div.innerHTML = `
@@ -2159,12 +2424,14 @@
             `;
             listEl.appendChild(div);
         });
+        updateWardrobePurchaseButtons();
     }
 
     function buyOutfit(outfitId) {
         const outfit = OUTFITS.find(o => o.id === outfitId);
-        if (!outfit || state.ribbits < outfit.cost) return;
-        state.ribbits -= outfit.cost;
+        const cost = outfit ? getProgressionScaledCost(outfit.cost) : 0;
+        if (!outfit || state.ribbits < cost) return;
+        state.ribbits -= cost;
         state.unlockedOutfits.push(outfitId);
         equipOutfit(outfitId);
         updateUI();
@@ -2498,7 +2765,7 @@
         const frogBonusMult = placedFrogs.reduce((acc, f) => {
             const type = ALL_FROG_TYPES.find(t => t.id === f.typeId) || ALL_FROG_TYPES[0];
             const active = (type.bonusWeather === state.weather || type.bonusWeather === 'idle');
-            return acc + (active ? type.bonusMult - 1 : 0);
+            return acc + (active ? type.bonusMult - 1 : 0) + getFrogBondLevel(f) * .05;
         }, 1);
 
         const greenhouseMultiplier = state.greenhouseActive ? 1.5 : 1.0;
@@ -2545,6 +2812,7 @@
         updateExpeditionBadge();
         updateCafeShopBalance();
         updateCafeCounterActivities();
+        updateWardrobePurchaseButtons();
     }
 
     function gainRibbits(amt) {
@@ -2666,6 +2934,8 @@
             expeditions: state.expeditions,
             cafeTreatUntil: state.cafeTreatUntil,
             cafeTipReadyAt: state.cafeTipReadyAt,
+            cafeUpgrades: state.cafeUpgrades,
+            cafeFeaturedFrogId: state.cafeFeaturedFrogId,
             gardenGlowReadyAt: state.gardenGlowReadyAt,
             gardenGlowCollected: state.gardenGlowCollected
         };
@@ -2733,6 +3003,8 @@
             if (decoded.expeditions) state.expeditions = decoded.expeditions;
             state.cafeTreatUntil = decoded.cafeTreatUntil || 0;
             state.cafeTipReadyAt = decoded.cafeTipReadyAt || 0;
+            state.cafeUpgrades = Math.max(0, Math.min(10, Math.floor(Number(decoded.cafeUpgrades) || 0)));
+            state.cafeFeaturedFrogId = decoded.cafeFeaturedFrogId ?? null;
             state.gardenGlowReadyAt = decoded.gardenGlowReadyAt || 0;
             state.gardenGlowCollected = Math.max(0, Math.min(5, decoded.gardenGlowCollected || 0));
 
@@ -3034,7 +3306,12 @@
         updateUI();
     }
 
-    function startCafeEcosystem() { state.cafeMult = 2.0; randomizeWeather(); }
+    function startCafeEcosystem() {
+        state.cafeMult = 2 + state.cafeUpgrades * .2;
+        randomizeWeather();
+        updateCafeGuest();
+        updateCafeRenovationBoard();
+    }
 
     function setupCafeScene() {
         const avatar = document.getElementById('cafe-keeper-avatar');
@@ -3556,7 +3833,7 @@
     }
 
     function changeFrogPondPage(direction) {
-        const pageCount = Math.max(1, Math.ceil(state.myFrogs.length / 20));
+        const pageCount = Math.max(1, Math.ceil(state.myFrogs.length / PARK_FROGS_PER_PAGE));
         parkPage = Math.max(0, Math.min(pageCount - 1, parkPage + direction));
         renderFrogPondPage();
     }
@@ -3567,7 +3844,7 @@
         if (!stage || !layer) return;
         stopParkPhysics();
         layer.innerHTML = '';
-        const pageCount = Math.max(1, Math.ceil(state.myFrogs.length / 20));
+        const pageCount = Math.max(1, Math.ceil(state.myFrogs.length / PARK_FROGS_PER_PAGE));
         parkPage = Math.min(parkPage, pageCount - 1);
         const label = document.getElementById('park-page-label');
         const previous = document.getElementById('park-previous');
@@ -3578,7 +3855,7 @@
         if (previous) previous.style.opacity = parkPage === 0 ? '.45' : '1';
         if (next) next.style.opacity = parkPage >= pageCount - 1 ? '.45' : '1';
 
-        const frogs = state.myFrogs.slice(parkPage * 20, parkPage * 20 + 20);
+        const frogs = state.myFrogs.slice(parkPage * PARK_FROGS_PER_PAGE, parkPage * PARK_FROGS_PER_PAGE + PARK_FROGS_PER_PAGE);
         if (!frogs.length) {
             const welcome = document.createElement('div');
             welcome.style.cssText = 'position:absolute;left:50%;top:53%;transform:translate(-50%,-50%);padding:18px 26px;border:4px solid #854d0e;border-radius:20px;background:#fef3c7;color:#713f12;font-size:1.3rem;font-weight:700;text-align:center;';
@@ -3590,7 +3867,10 @@
         }
 
         const bounds = stage.getBoundingClientRect();
-        const columns = bounds.width < 620 ? 4 : 5;
+        const isCompact = bounds.width < 700;
+        const columns = Math.max(isCompact ? 6 : 5, Math.min(isCompact ? 8 : 10,
+            Math.floor(bounds.width / (isCompact ? 48 : 80))));
+        const rows = Math.ceil(frogs.length / columns);
         frogs.forEach((frog, index) => {
             const type = ALL_FROG_TYPES.find(candidate => candidate.id === frog.typeId) || ALL_FROG_TYPES[0];
             const element = document.createElement('button');
@@ -3605,15 +3885,19 @@
             const name = document.createElement('span');
             name.className = 'park-frog-name';
             name.textContent = frog.name || type.species;
-            element.append(sprite, name);
+            const bond = document.createElement('span');
+            bond.className = 'park-frog-bond';
+            bond.textContent = getFrogBondLevel(frog) ? `💛${getFrogBondLevel(frog)}` : '♡';
+            element.append(sprite, name, bond);
 
             const saved = parkFrogPositions.get(frog.id);
             const row = Math.floor(index / columns);
             const column = index % columns;
-            const initialX = 12 + column * Math.max(1, (bounds.width - 74) / (columns - 1));
-            const initialY = bounds.height * 0.5 + row * Math.min(48, bounds.height * 0.068);
-            const width = bounds.width < 700 ? 50 : 62;
-            const height = bounds.width < 700 ? 58 : 72;
+            const width = isCompact ? 42 : 62;
+            const height = isCompact ? 60 : 78;
+            const margin = 6;
+            const initialX = margin + column * Math.max(1, (bounds.width - width - margin * 2) / Math.max(1, columns - 1));
+            const initialY = bounds.height * .25 + row * (bounds.height * .47 / Math.max(1, rows - 1));
             const prop = {
                 ...(saved || {}),
                 id: frog.id, element, width, height,
@@ -3622,7 +3906,7 @@
                 vx: 0, vy: 0, dragging: false,
                 resting: !!(saved && ['bench', 'treehouse'].includes(saved.activity)),
                 pointerId: null, offsetX: 0, offsetY: 0,
-                startX: 0, startY: 0, lastX: 0, lastY: 0, lastTime: 0,
+                startX: 0, startY: 0, lastX: 0, lastY: 0, lastTime: 0, moved: false,
                 activity: saved && saved.activity ? saved.activity : ''
             };
             element.style.left = `${prop.x}px`;
@@ -3633,6 +3917,7 @@
             element.addEventListener('pointercancel', cancelParkFrogDrag);
             layer.appendChild(element);
             parkPhysicsProps.set(frog.id, prop);
+            updateParkFrogBond(frog);
             restoreParkFrogActivity(prop);
             saveParkFrogPosition(prop);
         });
@@ -3683,11 +3968,7 @@
         if (!prop) return;
         const stage = document.getElementById('park-stage');
         const bounds = stage.getBoundingClientRect();
-        releaseParkFrogActivity(prop);
-        prop.element.classList.remove('is-seated', 'is-riding', 'is-on-swing', 'is-on-slide',
-            'is-swimming', 'is-in-treehouse');
         prop.dragging = true;
-        prop.resting = false;
         prop.pointerId = event.pointerId;
         prop.offsetX = event.clientX - bounds.left - prop.x;
         prop.offsetY = event.clientY - bounds.top - prop.y;
@@ -3707,6 +3988,18 @@
     function moveParkFrog(event) {
         const prop = [...parkPhysicsProps.values()].find(candidate => candidate.element === event.currentTarget);
         if (!prop || !prop.dragging || prop.pointerId !== event.pointerId) return;
+        const dragDistance = Math.hypot(event.clientX - prop.startX, event.clientY - prop.startY);
+        if (!prop.moved && dragDistance <= 8) {
+            event.preventDefault();
+            return;
+        }
+        if (!prop.moved) {
+            releaseParkFrogActivity(prop);
+            prop.element.classList.remove('is-seated', 'is-riding', 'is-on-swing', 'is-on-slide',
+                'is-swimming', 'is-in-treehouse');
+            prop.resting = false;
+            prop.moved = true;
+        }
         const bounds = document.getElementById('park-stage').getBoundingClientRect();
         const elapsed = Math.max(8, event.timeStamp - prop.lastTime);
         prop.vx = Math.max(-1200, Math.min(1200, (event.clientX - prop.lastX) / elapsed * 1000));
@@ -3714,7 +4007,6 @@
         prop.lastX = event.clientX;
         prop.lastY = event.clientY;
         prop.lastTime = event.timeStamp;
-        prop.moved ||= Math.hypot(event.clientX - prop.startX, event.clientY - prop.startY) > 8;
         prop.x = Math.max(0, Math.min(bounds.width - prop.width, event.clientX - bounds.left - prop.offsetX));
         prop.y = Math.max(0, Math.min(bounds.height - prop.height, event.clientY - bounds.top - prop.offsetY));
         prop.element.style.left = `${prop.x}px`;
@@ -3743,6 +4035,8 @@
         } else if (prop.moved) {
             playTransientAnimation(prop.element, 'is-thrown');
             playParkEquipment(prop);
+        } else {
+            bondWithParkFrog(prop);
         }
         requestParkPhysicsFrame();
     }
@@ -4202,6 +4496,7 @@
                             ${type.isDLC ? '<span class="text-[10px] bg-yellow-400 text-black font-extrabold px-2 py-0.5 rounded-full">DLC</span>' : ''}
                         </div>
                         <div class="text-xs text-yellow-200 uppercase">Type: ${type.typeCat} • ${frog.isZelda ? 'Legendary' : type.species} • Bonus: ${type.bonusWeather} (+${((type.bonusMult - 1)*100).toFixed(0)}%)</div>
+                        <div class="text-xs text-amber-100">💛 Bond ${getFrogBondLevel(frog)}${getFrogBondLevel(frog) < FROG_BOND_MAX_LEVEL ? ` · ${getFrogBondXp(frog)}/${getFrogBondRequirement(getFrogBondLevel(frog))} play points` : ' · Best friends'} · +${(getFrogBondLevel(frog) * 5).toFixed(0)}% garden income</div>
                     </div>
                     <div class="flex gap-2">
                         <button onclick="openWardrobe(${frog.id})" class="bg-purple-600 px-3 py-2 rounded-xl font-bold cursor-pointer text-xs pointer-events-auto">Wardrobe</button>
@@ -4340,7 +4635,8 @@
         Object.values(speciesCounts).forEach(count => { if (count >= 2) synergyBonus += (count - 1) * 0.15; });
 
         const ghBonus = state.greenhouseActive ? 1.5 : 1.0;
-        if (passive > 0) gainRibbits((passive * state.mult * state.cafeMult * ghBonus * synergyBonus) / 3);
+        const bondBonus = placedFrogs.reduce((bonus, frog) => bonus + getFrogBondLevel(frog) * .05, 0);
+        if (passive > 0) gainRibbits((passive * state.mult * state.cafeMult * ghBonus * synergyBonus * (1 + bondBonus)) / 3);
 
         for (let i = 0; i < state.pads; i++) {
             const p = document.getElementById(`pad-${i}`);
@@ -4395,6 +4691,8 @@
                 if (decoded.expeditions) state.expeditions = decoded.expeditions;
                 state.cafeTreatUntil = decoded.cafeTreatUntil || 0;
                 state.cafeTipReadyAt = decoded.cafeTipReadyAt || 0;
+                state.cafeUpgrades = Math.max(0, Math.min(10, Math.floor(Number(decoded.cafeUpgrades) || 0)));
+                state.cafeFeaturedFrogId = decoded.cafeFeaturedFrogId ?? null;
                 state.gardenGlowReadyAt = decoded.gardenGlowReadyAt || 0;
                 state.gardenGlowCollected = Math.max(0, Math.min(5, decoded.gardenGlowCollected || 0));
 
